@@ -6,7 +6,7 @@ import { iProduct } from "@/app/lib/models/Product";
 import Link from "next/link";
 import { toast } from "sonner";
 import { getOrCreateGuestId } from "@/app/lib/getOrCreateGuestId";
-import dbConnect from "@/app/lib/dbConnect";
+// import dbConnect from "@/app/lib/dbConnect";
 
 const PanasonicProductPage = ({
   params,

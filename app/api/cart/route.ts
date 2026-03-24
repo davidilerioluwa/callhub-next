@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     const newCart = new Cart({
       productId: productId,
       quantity: quantity,
-      //   userId: userId,
+      // userId: userId,
       guestId: guestId,
       title: title,
     });
@@ -45,10 +45,19 @@ export async function GET(req: NextRequest) {
 
     await dbConnect();
 
-    // Use $or to find items belonging to either the specific user OR the guest ID
-    const cartItems = await Cart.find({
-      $or: [{ userId: userId }, { guestId: guestId }],
-    }).sort({ createdAt: -1 });
+    type CartQuery = { userId?: string } | { guestId?: string };
+    const query: { $or: CartQuery[] } = { $or: [] };
+
+    if (userId) query.$or.push({ userId });
+    if (guestId) query.$or.push({ guestId });
+
+    // Fallback: If both are missing,  return nothing
+    if (query.$or.length === 0) {
+      return [];
+    }
+
+    const cartItems = await Cart.find(query).sort({ createdAt: -1 });
+    console.log(cartItems);
 
     return NextResponse.json(
       {

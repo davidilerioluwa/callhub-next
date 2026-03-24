@@ -11,13 +11,12 @@ import {
 } from "@/components/ui/table";
 import { iCart } from "@/app/lib/models/Cart";
 import CartItem from "./CartItem";
+import { toast } from "sonner";
 
 const Page = () => {
   const [quantity, setQuantity] = useState(1);
   const [cartItems, setCartItems] = useState<iCart[]>([]);
   const [subTotal, setSubTotal] = useState(0);
-  console.log(subTotal);
-
   const [totals, setTotals] = useState<
     {
       total: number;
@@ -43,8 +42,6 @@ const Page = () => {
     });
   };
   useEffect(() => {
-    console.log("i");
-
     const subTotal = totals.reduce((acc, curr) => {
       // Use Number() to force the value to a number, and default to 0 if it's invalid
       const itemTotal = Number(curr.total) || 0;
@@ -62,7 +59,12 @@ const Page = () => {
         const response = await fetch(`/api/cart?${params.toString()}`);
         try {
           const data = await response.json();
-          setCartItems(data.items);
+          if (data.error) {
+            toast.error("sorry something went wrong");
+          } else {
+            setCartItems(data.items);
+            console.log(data);
+          }
         } catch (error) {}
       };
       fetchCart();

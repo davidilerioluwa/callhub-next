@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Range, getTrackBackground } from "react-range";
 
 const PanasonicFilter = ({ showFilterMobile, setShowFilterMobile }) => {

@@ -12,7 +12,7 @@ const CartItem = ({
 }) => {
   const [product, setProduct] = useState<iProduct | null>(null);
   const [quantity, setQuantity] = useState(Number(item?.quantity));
-  console.log(item.productId);
+  // console.log(item.productId);
   useEffect(() => {
     const fetchProduct = async () => {
       const params = new URLSearchParams();

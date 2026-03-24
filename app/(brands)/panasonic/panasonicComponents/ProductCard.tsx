@@ -1,4 +1,3 @@
-import React from "react";
 import { useRouter } from "next/navigation";
 import { iProduct } from "@/app/lib/models/Product";
 // import { syncLocalImagesToCloudinary } from "@/app/uploadImages";
