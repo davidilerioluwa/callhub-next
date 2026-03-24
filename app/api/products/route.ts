@@ -1,0 +1,104 @@
+import dbConnect from "@/app/lib/dbConnect";
+import Product from "@/app/lib/models/Product";
+import { NextRequest, NextResponse } from "next/server";
+import { products } from "@/app/(brands)/panasonic/store/products";
+import mongoose from "mongoose";
+
+export async function POST(req: NextRequest) {
+  await dbConnect();
+  try {
+    await Product.deleteMany({});
+    console.log("all previous products deleted");
+
+    await Product.insertMany(products);
+    console.log("all the new products have been added");
+
+    return Response.json("sucessfully added to cart");
+  } catch (err: unknown) {
+    return NextResponse.json({ error: err });
+  }
+}
+
+export interface iProduct {
+  _id?: string;
+  serialNumber?: number;
+  title?: string;
+  country?: string;
+  category?: string;
+  segment?: string;
+  description?: string;
+  dealerPrice?: number;
+  promoPrice?: number;
+  productCode?: string;
+  productLink?: string;
+}
+
+export async function GET(req: NextRequest) {
+  try {
+    await dbConnect();
+
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get("id");
+    const category = searchParams.get("category");
+    const segment = searchParams.get("segment");
+    const minPrice = searchParams.get("minPrice");
+    const maxPrice = searchParams.get("maxPrice");
+    const search = searchParams.get("search");
+
+    // 2. Use FilterQuery type to allow MongoDB operators ($regex, $gte, etc.)
+    let query: mongoose.QueryFilter<iProduct> = {};
+
+    // ID / Serial Number Logic
+    if (id) {
+      if (id.length === 24) {
+        query._id = id;
+      } else {
+        query.serialNumber = Number(id);
+      }
+    }
+
+    // Category Filter
+    if (category) {
+      query.category = { $regex: new RegExp(category, "i") };
+    }
+
+    // Subcategory (Segment) Filter
+    if (segment) {
+      query.segment = { $regex: new RegExp(segment, "i") };
+    }
+
+    // Price Range Filter
+    if (minPrice || maxPrice) {
+      query.dealerPrice = {};
+      if (minPrice) query.dealerPrice.$gte = Number(minPrice);
+      if (maxPrice) query.dealerPrice.$lte = Number(maxPrice);
+    }
+
+    // Global Search Logic
+    if (search) {
+      const searchRegex = { $regex: new RegExp(search, "i") };
+      query.$or = [
+        { title: searchRegex },
+        { description: searchRegex },
+        { productCode: searchRegex },
+      ];
+    }
+
+    // 3. Execute query with sorting by Serial Number
+    const products = await Product.find(query).sort({ serialNumber: 1 });
+
+    return NextResponse.json(
+      {
+        count: products.length,
+        products: products,
+      },
+      { status: 200 },
+    );
+  } catch (err: any) {
+    console.error("GET Error:", err);
+    return NextResponse.json(
+      { error: "Failed to fetch products", details: err.message },
+      { status: 500 },
+    );
+  }
+}
