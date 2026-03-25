@@ -77,10 +77,10 @@ const PanasonicProductPage = ({
   }
 
   return (
-    <div className="w-full lg:h-screen bg-gray-100 text-black">
+    <div className="w-full lg:h-screen bg-gray-50/20 text-black">
       <Navbar />
       <div className="grid md:grid-cols-2 gap-6 md:gap-20 pt-28 px-6 md:px-20 pb-20 h-full w-full">
-        <div className="lg:h-full max-h-[70vh] bg-white  flex items-center justify-center border border-black/30 rounded-lg">
+        <div className="lg:h-full max-h-[70vh] bg-white drop-shadow-md  flex items-center justify-center border border-black/30 rounded-lg">
           {/* Tip: use product.image if available in your store */}
           <img
             src={product.image || "panasonic.jpg"}
