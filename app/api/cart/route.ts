@@ -53,7 +53,7 @@ export async function GET(req: NextRequest) {
 
     // Fallback: If both are missing,  return nothing
     if (query.$or.length === 0) {
-      return [];
+      return NextResponse.json([]);
     }
 
     const cartItems = await Cart.find(query).sort({ createdAt: -1 });
