@@ -3,7 +3,7 @@ import { BiCart } from "react-icons/bi";
 
 const Navbar = () => {
   return (
-    <div className="fixed top-0 left-0 w-screen border-b border-[#66E8FA]/10 z-30">
+    <div className="absolute top-0 left-0 w-screen border-b border-[#66E8FA]/10 z-30">
       <div className="flex justify-between items-center py-3 px-4 md:px-8 xl:px-20 text-black bg-white/10 border-b border-black/30 backdrop-blur-lg">
         <div className=" font-bold text-2xl flex items-center gap-4">
           {/* <div className="h-10 w-10 bg-[#66E8FA] rounded-lg"></div> */}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Navbar from "./panasonicComponents/Navbar";
+import BottomNavbar from "./panasonicComponents/BottomNavbar";
 
 export const metadata: Metadata = {
   title: "Panasonic Callhub store",
@@ -15,6 +16,7 @@ export default function PanasonicLayout({
     <div>
       <Navbar />
       {children}
+      <BottomNavbar />
     </div>
   );
 }

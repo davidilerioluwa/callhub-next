@@ -61,7 +61,7 @@ const Home = () => {
         </div>
       </div>
       <div
-        className="sticky top-16 py-4 px-4 flex justify-between items-center border-y border-gray-300 bg-transparent backdrop-blur-lg md:hidden cursor-pointer "
+        className="sticky top-0 py-4 px-4 flex justify-between items-center border-y border-gray-300 bg-transparent backdrop-blur-lg md:hidden cursor-pointer "
         onClick={() => {
           window.scrollTo({
             top: window.innerHeight,
@@ -78,7 +78,7 @@ const Home = () => {
       {/* Categories sections */}
       {loading && <Loading />}
       <div
-        className={`w-full min-h-screen flex flex-col md:flex-row gap-8 px-4 md:px-10 lg:px-12 bg-gray-50 pt-20 `}
+        className={`w-full min-h-screen flex flex-col md:flex-row gap-8 px-4 md:px-10 lg:px-12 bg-gray-50 pt-10 md:pt-20 `}
       >
         <PanasonicFilter
           loading={loading}

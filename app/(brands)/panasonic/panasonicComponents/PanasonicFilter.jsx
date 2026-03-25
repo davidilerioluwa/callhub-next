@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Range, getTrackBackground } from "react-range";
 
 const PanasonicFilter = ({
@@ -16,13 +16,16 @@ const PanasonicFilter = ({
   const MAX = 5000000;
   // Initialize values as an array [lowerBound, upperBound]
   const [values, setValues] = useState([MIN, MAX]);
+  useEffect(() => {
+    setShowFilterMobile(false);
+  }, [displaySections]);
   return (
     <div
       className={`
   w-full text-black md:w-fit h-fit bg-white/50 backdrop-blur-lg 
   md:bg-white drop-shadow-lg border border-black/10 md:top-24 
   md:rounded-lg ${showFilterMobile ? "flex z-20" : "hidden"} 
-  md:flex flex-col fixed md:sticky top-30 md:top-0 inset-0 
+  md:flex flex-col fixed md:sticky top-14 md:top-0 inset-0 
   items-start gap-8 p-6 
   ${loading ? "!hidden" : ""}
 `}
