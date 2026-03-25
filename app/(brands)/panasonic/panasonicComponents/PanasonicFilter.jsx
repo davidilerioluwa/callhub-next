@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { Range, getTrackBackground } from "react-range";
 
-const PanasonicFilter = ({ showFilterMobile, setShowFilterMobile }) => {
+const PanasonicFilter = ({
+  showFilterMobile,
+  setShowFilterMobile,
+  setDisplaySections,
+  displaySections,
+  setLoading,
+  loading,
+}) => {
   const [category, setCategory] = useState("Air Conditioners");
 
   // State: Define the bounds of the dual slider
@@ -11,56 +18,123 @@ const PanasonicFilter = ({ showFilterMobile, setShowFilterMobile }) => {
   const [values, setValues] = useState([MIN, MAX]);
   return (
     <div
-      className={`w-full text-black  md:w-fit h-fit bg-white/50 backdrop-blur-lg md:bg-white drop-shadow-lg border border-black/10  md:top-24 md:rounded-lg ${showFilterMobile ? "flex" : "hidden"} md:flex flex-col fixed md:sticky top-30 md:top-0 inset-0 items-start gap-8 p-6 `}
+      className={`
+  w-full text-black md:w-fit h-fit bg-white/50 backdrop-blur-lg 
+  md:bg-white drop-shadow-lg border border-black/10 md:top-24 
+  md:rounded-lg ${showFilterMobile ? "flex z-20" : "hidden"} 
+  md:flex flex-col fixed md:sticky top-30 md:top-0 inset-0 
+  items-start gap-8 p-6 
+  ${loading ? "!hidden" : ""}
+`}
     >
       <div className="w-full">
         <h2 className="font-semibold text-lg">Categories</h2>
         <div className="flex flex-col gap-0.5 mt-2">
           <span
             className="flex items-center gap-2 text-gray-700 cursor-pointer"
-            onClick={() => setCategory("Air Conditioners")}
+            onClick={() => {
+              setLoading(true);
+              window.scrollTo(0, window.innerHeight);
+              setDisplaySections((prev) => ({
+                ...prev,
+                AC: !displaySections.AC,
+              }));
+            }}
           >
             <input
-              type="radio"
+              type="checkbox"
               name="category"
-              checked={category === "Air Conditioners"}
-              onChange={() => setCategory("Air Conditioners")}
+              className="w-4 h-4 cursor-pointer"
+              checked={displaySections.AC}
+              onChange={() => {
+                window.scrollTo(0, window.innerHeight);
+                setDisplaySections((prev) => ({
+                  ...displaySections,
+                  AC: !displaySections.AC,
+                }));
+              }}
             />
             <span className="text-nowrap">Air Conditioners</span>
           </span>
           <span
             className="flex items-center gap-2 text-gray-700 cursor-pointer"
-            onClick={() => setCategory("Televisions")}
+            onClick={() => {
+              setLoading(true);
+              setDisplaySections((prev) => ({
+                ...prev,
+                TV: !displaySections.TV,
+              }));
+              window.scrollTo({
+                top: window.innerHeight,
+                behavior: "smooth",
+              });
+            }}
           >
             <input
-              type="radio"
+              type="checkbox"
               name="category"
-              checked={category === "Televisions"}
-              onChange={() => setCategory("Televisions")}
+              className="w-4 h-4 cursor-pointer"
+              checked={displaySections.TV}
+              onChange={() => {
+                setLoading(true);
+                setDisplaySections((prev) => ({
+                  ...prev,
+                  TV: !displaySections.TV,
+                }));
+                window.scrollTo({
+                  top: window.innerHeight,
+                  behavior: "smooth",
+                });
+              }}
             />
             <span>Televisions</span>
           </span>
           <span
             className="flex items-center gap-2 text-gray-700 cursor-pointer"
-            onClick={() => setCategory("Home Appliances")}
+            onClick={() => {
+              setDisplaySections((prev) => ({
+                ...prev,
+                BLENDER: !displaySections.BLENDER,
+              }));
+              window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
+            }}
           >
             <input
-              type="radio"
+              type="checkbox"
               name="category"
-              checked={category === "Home Appliances"}
-              onChange={() => setCategory("Home Appliances")}
+              className="w-4 h-4 cursor-pointer"
+              checked={displaySections.BLENDER}
+              onChange={() => {
+                setDisplaySections((prev) => ({
+                  ...prev,
+                  BLENDER: !displaySections.BLENDER,
+                }));
+                window.scrollTo({
+                  top: window.innerHeight,
+                  behavior: "smooth",
+                });
+              }}
             />
-            <span>Home Appliances</span>
+            <span>Blenders</span>
           </span>
           <span
             className="flex items-center gap-2 text-gray-700 cursor-pointer"
-            onClick={() => setCategory("Others")}
+            onClick={() => {
+              setCategory("Others");
+              window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
+            }}
           >
             <input
               type="radio"
               name="category"
               checked={category === "Others"}
-              onChange={() => setCategory("Others")}
+              onChange={() => {
+                setCategory("Others");
+                window.scrollTo({
+                  top: window.innerHeight,
+                  behavior: "smooth",
+                });
+              }}
             />
             <span>Others</span>
           </span>
@@ -131,10 +205,13 @@ const PanasonicFilter = ({ showFilterMobile, setShowFilterMobile }) => {
       </div>
       <div className="w-full">
         <button
-          className="w-full bg-black text-white py-2 rounded-lg"
-          onClick={() => setShowFilterMobile(false)}
+          className="w-full bg-black text-white py-2 rounded-lg md:hidden"
+          onClick={() => {
+            setShowFilterMobile(false);
+            window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
+          }}
         >
-          Apply Filters
+          Close
         </button>
       </div>
     </div>

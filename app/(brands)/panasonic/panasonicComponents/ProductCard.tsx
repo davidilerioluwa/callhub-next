@@ -18,11 +18,11 @@ const ProductCard = ({ product }: { product: iProduct }) => {
   return (
     <div className="flex flex-col justify-between gap-2 bg-white p-4 md:p-4 w-fit rounded-lg shadow-lg border border-black/10">
       <div>
-        <div className="w-full h-40 md:h-52 bg-gray-100 flex items-center justify-center rounded-lg">
+        <div className="w-full h-40 md:h-52 bg-gray-100 flex items-center border  justify-center rounded-lg mb-2">
           <img
             src={product.image || "panasonic.jpg"}
             alt={product.title}
-            className="object-cover h-full w-full"
+            className="object-cover h-full w-full rounded-lg"
           />
         </div>
         <span className="md:text-lg font-medium text-black">

@@ -5,11 +5,29 @@ import { useRouter } from "next/navigation";
 import { iProduct } from "@/app/lib/models/Product";
 import ProductCard from "../panasonicComponents/ProductCard";
 
-const AirConditioners = () => {
+const AirConditioners = ({
+  displaySections,
+  setDisplaySections,
+  loading,
+  setLoading,
+}: {
+  displaySections: {
+    AC: boolean;
+    TV: boolean;
+    BLENDER: boolean;
+  };
+  setDisplaySections: React.Dispatch<
+    React.SetStateAction<{
+      AC: boolean;
+      TV: boolean;
+      BLENDER: boolean;
+    }>
+  >;
+  loading: boolean;
+  setLoading: React.Dispatch<React.SetStateAction<boolean>>;
+}) => {
   const router = useRouter();
   const [products, setProducts] = useState<iProduct[]>([]);
-  console.log(products);
-
   useEffect(() => {
     const fetchProducts = async () => {
       const params = new URLSearchParams();
@@ -19,15 +37,27 @@ const AirConditioners = () => {
         const data = await response.json();
         if (response.status === 200) {
           setProducts(data.products);
+          setLoading(false);
         }
       } catch (error) {
         console.log(error);
       }
     };
     fetchProducts();
-  }, []);
+  }, [loading]);
   return (
-    <div className="flex flex-col justify-center items-center w-full bg-gray-50">
+    <div
+      className={`
+        ${loading && "hidden"}
+  ${
+    displaySections.AC ||
+    Object.values(displaySections).every((value) => value === false)
+      ? "flex"
+      : "hidden"
+  } 
+  flex-col justify-center items-center w-full bg-gray-50
+`}
+    >
       <div className=" flex flex-col justify-center items-center w-full">
         <div className="mx-auto w-fit">
           <h2 className="text-2xl font-bold mb-6">Air Conditioners</h2>

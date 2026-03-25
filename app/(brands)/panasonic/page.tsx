@@ -1,13 +1,20 @@
 "use client";
 import Navbar from "./panasonicComponents/Navbar.jsx";
-import AirConditioners from "./panasonicHomeSections.jsx/AirConditioners.tsx";
-import Televisions from "./panasonicHomeSections.jsx/Televisions.tsx";
+import AirConditioners from "./panasonicHomeSections.jsx/AirConditioners";
+import Televisions from "./panasonicHomeSections.jsx/Televisions";
 import PanasonicFilter from "./panasonicComponents/PanasonicFilter.jsx";
 import { FiFilter } from "react-icons/fi";
 import React from "react";
+import Loading from "./panasonicComponents/Loading";
 
 const Home = () => {
   const [showFilterMobile, setShowFilterMobile] = React.useState(false);
+  const [displaySections, setDisplaySections] = React.useState({
+    AC: false,
+    TV: false,
+    BLENDER: false,
+  });
+  const [loading, setLoading] = React.useState(true);
   return (
     <div className="text-black">
       <Navbar />
@@ -55,7 +62,13 @@ const Home = () => {
       </div>
       <div
         className="sticky top-16 py-4 px-4 flex justify-between items-center border-y border-gray-300 bg-transparent backdrop-blur-lg md:hidden cursor-pointer "
-        onClick={() => setShowFilterMobile(!showFilterMobile)}
+        onClick={() => {
+          window.scrollTo({
+            top: window.innerHeight,
+            behavior: "smooth",
+          });
+          setShowFilterMobile(!showFilterMobile);
+        }}
       >
         <h2 className="text-lg font-semibold">Filter</h2>
         <span className="text-2xl">
@@ -63,14 +76,31 @@ const Home = () => {
         </span>
       </div>
       {/* Categories sections */}
-      <div className="w-full min-h-screen flex flex-col md:flex-row gap-8 px-4 md:px-10 lg:px-12 bg-gray-50 pt-20 ">
+      {loading && <Loading />}
+      <div
+        className={`w-full min-h-screen flex flex-col md:flex-row gap-8 px-4 md:px-10 lg:px-12 bg-gray-50 pt-20 `}
+      >
         <PanasonicFilter
+          loading={loading}
+          setDisplaySections={setDisplaySections}
+          displaySections={displaySections}
           showFilterMobile={showFilterMobile}
           setShowFilterMobile={setShowFilterMobile}
+          setLoading={setLoading}
         />
         <div className="flex flex-col gap-4 md:gap-10">
-          <AirConditioners />
-          <Televisions />
+          <AirConditioners
+            setDisplaySections={setDisplaySections}
+            displaySections={displaySections}
+            setLoading={setLoading}
+            loading={loading}
+          />
+          <Televisions
+            setDisplaySections={setDisplaySections}
+            displaySections={displaySections}
+            setLoading={setLoading}
+            loading={loading}
+          />
         </div>
       </div>
     </div>
