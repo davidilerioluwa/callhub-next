@@ -117,7 +117,7 @@ const PanasonicFilter = ({
             />
             <span>Blenders</span>
           </span>
-          <span
+          {/* <span
             className="flex items-center gap-2 text-gray-700 cursor-pointer"
             onClick={() => {
               setCategory("Others");
@@ -137,7 +137,7 @@ const PanasonicFilter = ({
               }}
             />
             <span>Others</span>
-          </span>
+          </span> */}
         </div>
       </div>
 
