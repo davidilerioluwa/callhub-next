@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
 
     // Category Filter
     if (category) {
-      query.category = { $regex: new RegExp(category, "i") };
+      query.category = category;
     }
 
     // Subcategory (Segment) Filter
