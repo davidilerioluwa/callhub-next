@@ -63,11 +63,13 @@ const Home: React.FC = () => {
 
   const toggleCategory = (id: string): void => {
     setLoading(true);
-    // Explicitly typing 'prev' to solve the "implicit any" error
-    setDisplaySections((prev: DisplaySectionsState) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
+    setDisplaySections(() => {
+      const newState: DisplaySectionsState = {};
+      PANASONIC_CATEGORIES.forEach((cat) => {
+        newState[cat.id] = cat.id === id;
+      });
+      return newState;
+    });
     window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
   };
 
