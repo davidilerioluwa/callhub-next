@@ -25,6 +25,7 @@ const Page = () => {
     }[]
   >([]);
   const [updatingQuantity, setUpdatingQuantity] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const updateTotals = (amount: number, productId: string) => {
     setTotals((prevTotals) => {
@@ -64,13 +65,22 @@ const Page = () => {
             toast.error("sorry something went wrong");
           } else {
             setCartItems(data.items);
-            console.log(data);
+            setLoading(false);
           }
         } catch (error) {}
       };
       fetchCart();
     }
   }, []);
+
+  if (loading)
+    return (
+      <div className="w-full h-dvh flex justify-center items-center ">
+        <span className="animate-spin">
+          <Loader2 />
+        </span>
+      </div>
+    );
 
   return (
     <div className="bg-gray-100 w-full min-h-screen pt-24 p-4 md:px-10 grid grid-cols-1 md:grid-cols-6 md:gap-8 items-start">
