@@ -12,6 +12,7 @@ import {
 import { iCart } from "@/app/lib/models/Cart";
 import CartItem from "./CartItem";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 
 const Page = () => {
   const [quantity, setQuantity] = useState(1);
@@ -23,7 +24,7 @@ const Page = () => {
       productId: string; // Use string[] instead of any[] for better safety
     }[]
   >([]);
-  const price = 2000;
+  const [updatingQuantity, setUpdatingQuantity] = useState(false);
 
   const updateTotals = (amount: number, productId: string) => {
     setTotals((prevTotals) => {
@@ -78,7 +79,7 @@ const Page = () => {
         <h2 className="text-lg lg:text-2xl font-bold mb-6 text-gray-900">
           Shopping Cart
         </h2>
-        <div className="overflow-x-auto bg-white border border-gray-200 drop-shadow-sm rounded-xl px-4 pb md:px-8 md:py-6 ">
+        <div className="overflow-x-auto bg-white border border-gray-200 drop-shadow-sm rounded-xl px-4 md:px-8 md:py-6 ">
           <Table className="border-separate border-spacing-y-4 w-full">
             <TableHeader className="hidden md:table-header-group">
               <TableRow className="border-none hover:bg-transparent text-lg">
@@ -94,6 +95,8 @@ const Page = () => {
                   key={String(item.productId)}
                   item={item}
                   updateTotals={updateTotals}
+                  updatingQuantity={updatingQuantity}
+                  setUpdatingQuantity={setUpdatingQuantity}
                 />
               ))}
             </TableBody>
@@ -102,7 +105,7 @@ const Page = () => {
       </div>
 
       {/* 2. CHECKOUT SUMMARY SECTION */}
-      <div className="col-span-1 md:col-span-2 flex flex-col gap-6 mb-10">
+      <div className="col-span-1 md:col-span-2 flex flex-col gap-6 mb-10 pt-4">
         <div className="bg-white border border-gray-200 drop-shadow-sm rounded-xl p-6">
           <h3 className="text-xl font-bold mb-4 text-gray-900">
             Order Summary
@@ -110,7 +113,13 @@ const Page = () => {
           <div className="space-y-3">
             <div className="flex justify-between text-gray-600">
               <span>Subtotal</span>
-              <span>#20009</span>
+              {updatingQuantity ? (
+                <span className=" ">
+                  <Loader2 className="animate-spin" />
+                </span>
+              ) : (
+                "#" + subTotal.toLocaleString()
+              )}
             </div>
             <div className="flex justify-between text-gray-600">
               <span>Shipping</span>
@@ -118,17 +127,32 @@ const Page = () => {
             </div>
             <div className="flex justify-between items-center pt-4 border-t border-gray-100 mt-2">
               <span className="text-lg font-bold">Total</span>
-              <span className="text-2xl font-black text-black">
-                #{subTotal.toLocaleString()}
+              <span className="text-2xl text-black font-black">
+                {updatingQuantity ? (
+                  <span className=" ">
+                    <Loader2 className="animate-spin" />
+                  </span>
+                ) : (
+                  "#" + subTotal.toLocaleString()
+                )}
               </span>
             </div>
           </div>
-          <button className="w-full mt-6 h-12 text-lg font-semibold bg-black hover:bg-zinc-800 transition-all text-white rounded-md">
-            Proceed to Checkout
+          <button
+            disabled={updatingQuantity}
+            className="w-full mt-6 h-12 text-lg font-semibold bg-black hover:bg-zinc-800 transition-all text-white rounded-md"
+          >
+            {updatingQuantity ? (
+              <span className="text-[10px] w-full flex justify-center animate-spin">
+                <Loader2 />
+              </span>
+            ) : (
+              "Proceed to Checkout"
+            )}
           </button>
         </div>
 
-        <div className="bg-zinc-900 rounded-xl p-6 text-white">
+        <div className="bg-zinc-900 rounded-xl p-6 text-white mb-20 md:mb-0">
           <p className="text-sm font-light opacity-80">Got a discount code?</p>
           <div className="mt-2 flex gap-2">
             <input

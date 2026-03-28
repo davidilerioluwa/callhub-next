@@ -6,6 +6,7 @@ import { iProduct } from "@/app/lib/models/Product";
 import Link from "next/link";
 import { toast } from "sonner";
 import { getOrCreateGuestId } from "@/app/lib/getOrCreateGuestId";
+import { state } from "@/app/store";
 // import dbConnect from "@/app/lib/dbConnect";
 
 const PanasonicProductPage = ({
@@ -62,6 +63,7 @@ const PanasonicProductPage = ({
       if (response.ok) {
         toast.dismiss();
         toast.success(`Successfully added to cart for Guest`);
+        state.cartCount = result.items.length;
       } else {
         toast.dismiss();
         console.error("Failed to add to cart:", result.error);

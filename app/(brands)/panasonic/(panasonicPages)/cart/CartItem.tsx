@@ -1,18 +1,24 @@
+"use client";
 import { iCart } from "@/app/lib/models/Cart";
 import { iProduct } from "@/app/lib/models/Product";
 import { TableCell, TableRow } from "@/components/ui/table";
+import { Loader2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
 const CartItem = ({
   item,
   updateTotals,
+  updatingQuantity,
+  setUpdatingQuantity,
 }: {
   item: iCart;
   updateTotals: (amount: number, productId: string) => void;
+  updatingQuantity: boolean;
+  setUpdatingQuantity: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   const [product, setProduct] = useState<iProduct | null>(null);
   const [quantity, setQuantity] = useState(Number(item?.quantity));
-  // console.log(item.productId);
+
   useEffect(() => {
     const fetchProduct = async () => {
       const params = new URLSearchParams();
@@ -20,10 +26,8 @@ const CartItem = ({
       const response = await fetch(`/api/products?${params.toString()}`);
       try {
         const data = await response.json();
-
         if (response.status === 200) {
           setProduct(data.products[0]);
-          // console.log(data.products[0]);
         }
       } catch (error) {
         console.log(error);
@@ -31,6 +35,38 @@ const CartItem = ({
     };
     fetchProduct();
   }, [item]);
+
+  // Update DB when quantity changes
+  useEffect(() => {
+    // Prevent API call on initial mount if quantity hasn't changed
+    if (quantity === Number(item.quantity)) return;
+
+    const updateCartQty = async () => {
+      setUpdatingQuantity(true);
+      try {
+        await fetch("/api/cart", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            cartItemId: item._id,
+            quantity: quantity,
+            guestId: item.guestId,
+            userId: item.userId,
+          }),
+        });
+      } catch (error) {
+        console.error("Failed to update quantity", error);
+      } finally {
+        setUpdatingQuantity(false);
+      }
+    };
+
+    const delayDebounceFn = setTimeout(() => {
+      updateCartQty();
+    }, 500); // 500ms debounce to prevent spamming the API
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [quantity]);
 
   useEffect(() => {
     updateTotals(
@@ -41,44 +77,45 @@ const CartItem = ({
 
   return (
     <TableRow className="bg-white border border-gray-100 rounded-lg group">
-      {/* Image + (Name & Mobile Quantity) */}
       <TableCell className="py-6 md:py-4">
         <div className="flex items-center gap-4 md:gap-6">
-          {/* Image stands alone */}
           <img
             className="w-20 h-20 md:w-24 md:h-24 object-contain bg-gray-50 border border-gray-100 rounded-xl flex-shrink-0"
             src={"panasonicAc.png"}
             alt={product?.title}
           />
 
-          {/* Vertical Stack: Name & Mobile-Only Quantity */}
           <div className="flex flex-col gap-3">
             <div className="flex flex-col">
-              <span className="font-semibold text-lg text-gray-900 leading-tight max-w-40 text-wrap">
+              <span className="font-semibold md:text-lg text-gray-900 leading-tight max-w-40 text-wrap">
                 {product?.title}
-              </span>
-              <span className="text-sm text-gray-400 font-mono text-xs uppercase tracking-wider">
-                {/* {product?.code} */}
               </span>
             </div>
 
-            {/* Quantity Controls: Visible ONLY on Mobile */}
             <div className="flex items-center w-fit gap-1 rounded-lg md:hidden scale-90 origin-left">
               <button
-                // onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                onClick={() => setQuantity(Math.max(1, quantity - 1))}
                 className="w-8 h-8 flex items-center justify-center bg-black text-white rounded-md active:bg-zinc-800"
+                disabled={updatingQuantity}
               >
                 -
               </button>
-              <input
-                type="number"
-                value={quantity}
-                onChange={(e) => setQuantity(Number(e.target.value) || 1)}
-                className="w-10 text-center bg-transparent font-semibold focus:outline-none"
-              />
+              {updatingQuantity ? (
+                <span className="text-[10px] px-2 animate-spin">
+                  <Loader2 />
+                </span>
+              ) : (
+                <input
+                  type="number"
+                  value={quantity}
+                  onChange={(e) => setQuantity(Number(e.target.value) || 1)}
+                  className="w-10 text-center bg-transparent font-semibold focus:outline-none"
+                />
+              )}
               <button
                 onClick={() => setQuantity(quantity + 1)}
                 className="w-8 h-8 flex items-center justify-center bg-black text-white rounded-md active:bg-zinc-800"
+                disabled={updatingQuantity}
               >
                 +
               </button>
@@ -87,38 +124,45 @@ const CartItem = ({
         </div>
       </TableCell>
 
-      {/* Quantity Cell: Desktop ONLY */}
       <TableCell className="hidden md:table-cell">
         <div className="flex items-center w-fit gap-1 rounded-lg">
           <button
             onClick={() => setQuantity(Math.max(1, quantity - 1))}
             className="w-10 lg:h-10 flex items-center justify-center bg-black text-white rounded-md hover:bg-zinc-900 transition-colors"
+            disabled={updatingQuantity}
           >
             -
           </button>
-          <input
-            type="number"
-            value={quantity}
-            onChange={(e) => setQuantity(Number(e.target.value) || 1)}
-            className="w-10 text-center bg-transparent font-semibold focus:outline-none"
-          />
+
+          {updatingQuantity ? (
+            <span className="text-[10px] px-2 animate-spin">
+              <Loader2 />
+            </span>
+          ) : (
+            <input
+              type="number"
+              value={quantity}
+              onChange={(e) => setQuantity(Number(e.target.value) || 1)}
+              className="w-10 text-center bg-transparent font-semibold focus:outline-none"
+            />
+          )}
           <button
             onClick={() => setQuantity(quantity + 1)}
             className="w-10 h-10 flex items-center justify-center bg-black text-white rounded-md hover:bg-zinc-900 transition-colors"
+            disabled={updatingQuantity}
           >
             +
           </button>
         </div>
       </TableCell>
 
-      {/* Price Cell */}
       <TableCell className="text-right">
         <div className="flex flex-col items-end gap-1">
           <span className="text-[10px] font-bold uppercase text-gray-400 md:hidden">
             Subtotal
           </span>
-          <span className="font-bold text-xl md:text-lg">
-            #
+          <span className="font-bold sm:text-xl md:text-lg">
+            ₦
             {(Number(product?.dealerPrice) * Number(quantity)).toLocaleString()}
           </span>
         </div>

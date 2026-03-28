@@ -1,10 +1,35 @@
 "use client";
+import { state } from "@/app/store";
 import { ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useSnapshot } from "valtio";
 
 const Navbar = () => {
   const router = useRouter();
+  const snap = useSnapshot(state);
+  useEffect(() => {
+    const guestId = localStorage.getItem("guestId");
+    if (guestId) {
+      const fetchCart = async () => {
+        const params = new URLSearchParams();
+        params.append("guestId", guestId);
+        const response = await fetch(`/api/cart?${params.toString()}`);
+        try {
+          const data = await response.json();
+          if (data.error) {
+            toast.error("sorry something went wrong");
+          } else {
+            if (data.items) {
+              state.cartCount = data.items.length;
+            }
+          }
+        } catch (error) {}
+      };
+      fetchCart();
+    }
+  }, []);
   return (
     <div className="absolute top-0 left-0 w-screen border-b border-[#66E8FA]/10 z-30">
       <div className="flex justify-between items-center py-4 pt-5 px-4 md:px-8 xl:px-20 text-black bg-white/10 border-b border-black/30 backdrop-blur-lg">
@@ -24,15 +49,14 @@ const Navbar = () => {
             <span>SERVICES</span>{" "}
           </div>
         </div>
-        <div className="flex gap-6 items-center">
+        <div className="flex gap-8 items-center">
           <button
-            className=" w-fit flex justify-center"
+            className=" w-fit justify-center hidden md:flex"
             onClick={() => router.push("/panasonic/cart")}
           >
             <div className="flex justify-center text-center relative w-fit">
-              {" "}
               <span className="absolute -top-3 -right-4 text-white font-bold px-2.5 py-0.5 flex justify-center items-center bg-black rounded-full">
-                0
+                {snap.cartCount}
               </span>
               <ShoppingCart size={35} />
             </div>

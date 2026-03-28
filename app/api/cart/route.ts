@@ -21,11 +21,23 @@ export async function POST(req: NextRequest) {
       title: title,
     });
     await newCart.save();
-    console.log(newCart);
+    type CartQuery = { userId?: string } | { guestId?: string };
+    const query: { $or: CartQuery[] } = { $or: [] };
+
+    // if (userId) query.$or.push({ userId });
+    if (guestId) query.$or.push({ guestId });
+
+    // Fallback: If both are missing,  return nothing
+    if (query.$or.length === 0) {
+      return NextResponse.json([]);
+    }
+
+    const cartItems = await Cart.find(query).sort({ createdAt: -1 });
 
     return NextResponse.json(
       {
         message: "sucessfully added item to cart",
+        items: cartItems,
       },
       {
         status: 201,
@@ -68,5 +80,68 @@ export async function GET(req: NextRequest) {
     );
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
+  }
+}
+
+export async function PATCH(req: NextRequest) {
+  try {
+    await dbConnect();
+    const body = await req.json();
+    const { cartItemId, quantity, guestId, userId } = body;
+
+    // 1. Validation
+    if (!cartItemId || quantity === undefined) {
+      return NextResponse.json(
+        { error: "Cart Item ID and Quantity are required" },
+        { status: 400 },
+      );
+    }
+
+    if (quantity < 1) {
+      return NextResponse.json(
+        { error: "Quantity must be at least 1" },
+        { status: 400 },
+      );
+    }
+
+    // 2. Security Check: Ensure the user/guest owns the cart item they are updating
+    const ownerQuery: any = { _id: cartItemId };
+    if (userId) ownerQuery.userId = userId;
+    else if (guestId) ownerQuery.guestId = guestId;
+    else {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // 3. Update the document
+    const updatedCartItem = await Cart.findOneAndUpdate(
+      ownerQuery,
+      { $set: { quantity: quantity } },
+      { new: true }, // returns the updated document
+    );
+
+    if (!updatedCartItem) {
+      return NextResponse.json(
+        { error: "Cart item not found or unauthorized" },
+        { status: 404 },
+      );
+    }
+
+    // 4. Fetch the full updated list to keep UI in sync
+    const listQuery = userId ? { userId } : { guestId };
+    const cartItems = await Cart.find(listQuery).sort({ createdAt: -1 });
+
+    return NextResponse.json(
+      {
+        message: "Quantity updated successfully",
+        updatedItem: updatedCartItem,
+        items: cartItems,
+      },
+      { status: 200 },
+    );
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err.message || "Internal Server Error" },
+      { status: 500 },
+    );
   }
 }
