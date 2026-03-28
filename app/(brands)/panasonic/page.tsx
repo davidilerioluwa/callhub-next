@@ -7,6 +7,9 @@ import PanasonicFilter from "./panasonicComponents/PanasonicFilter";
 import Loading from "./panasonicComponents/Loading";
 import { FiFilter } from "react-icons/fi";
 import WashingMachines from "./panasonicHomeSections.jsx/WashingMachines";
+import TopSideBar from "./panasonicComponents/TopSideBar";
+import { useSnapshot } from "valtio";
+import { state } from "@/app/store";
 
 // --- TYPES ---
 export interface PanasonicCategory {
@@ -50,7 +53,7 @@ const PANASONIC_CATEGORIES: PanasonicCategory[] = [
 const Home: React.FC = () => {
   const [showFilterMobile, setShowFilterMobile] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
-
+  const snap = useSnapshot(state);
   // Initialize state dynamically based on the category IDs
   const [displaySections, setDisplaySections] = useState<DisplaySectionsState>(
     PANASONIC_CATEGORIES.reduce(
@@ -75,8 +78,8 @@ const Home: React.FC = () => {
 
   return (
     <div className="text-black">
-      <Navbar />
-
+      {/* <Navbar /> */}
+      {snap.showSideBar && <TopSideBar />}
       {/* Hero Section */}
       <div className="h-screen flex items-center justify-center relative py-20 w-full">
         <div className="absolute w-full h-full inset-0">
