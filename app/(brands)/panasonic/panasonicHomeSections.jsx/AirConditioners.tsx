@@ -20,6 +20,7 @@ const AirConditioners: React.FC<AirConditionersProps> = ({
   const router = useRouter();
   const snap = useSnapshot(state); // Access global priceRange
   const [products, setProducts] = useState<iProduct[]>([]);
+  const [individualLoading, setIndividualLoading] = useState(true);
 
   useEffect(() => {
     // Only trigger fetch when loading is explicitly true (initial load or filter change)
@@ -45,6 +46,7 @@ const AirConditioners: React.FC<AirConditionersProps> = ({
       } finally {
         // Ensure global loading is turned off
         setLoading(false);
+        setIndividualLoading(false);
       }
     };
 
@@ -59,7 +61,7 @@ const AirConditioners: React.FC<AirConditionersProps> = ({
     <div
       className={`
         w-full bg-gray-50 flex-col justify-center items-center
-        ${!isVisible || loading ? "hidden" : "flex"}
+        ${!isVisible || loading || individualLoading ? "hidden" : "flex"}
       `}
     >
       <div className="flex flex-col justify-center items-center w-full">

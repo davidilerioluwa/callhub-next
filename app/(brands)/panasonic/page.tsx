@@ -45,6 +45,7 @@ const Home: React.FC = () => {
   // Initialize store with brand categories on mount
   useEffect(() => {
     state.initializeCategories(PANASONIC_CATEGORIES);
+    state.loading = true;
   }, []);
 
   // Determine if any filter is active.

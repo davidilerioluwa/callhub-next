@@ -20,6 +20,7 @@ const Televisions: React.FC<TelevisionsProps> = ({
   const router = useRouter();
   const snap = useSnapshot(state); // Access global priceRange
   const [products, setProducts] = useState<iProduct[]>([]);
+  const [individualLoading, setIndividualLoading] = useState(true);
 
   useEffect(() => {
     // Only fetch if loading is true (triggered by filter or initial mount)
@@ -45,6 +46,7 @@ const Televisions: React.FC<TelevisionsProps> = ({
       } finally {
         // Always turn off global loading state
         setLoading(false);
+        setIndividualLoading(false);
       }
     };
 
@@ -59,7 +61,7 @@ const Televisions: React.FC<TelevisionsProps> = ({
     <div
       className={`
         w-full bg-gray-50 flex-col justify-center items-center
-        ${!isVisible || loading ? "hidden" : "flex"}
+        ${!isVisible || loading || individualLoading ? "hidden" : "flex"}
       `}
     >
       <div className="flex flex-col justify-center items-center w-full">

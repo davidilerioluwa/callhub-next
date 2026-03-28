@@ -20,6 +20,7 @@ const WashingMachines: React.FC<WashingMachinesProps> = ({
   const router = useRouter();
   const snap = useSnapshot(state); // Access global priceRange
   const [products, setProducts] = useState<iProduct[]>([]);
+  const [individualLoading, setIndividualLoading] = useState(true);
 
   useEffect(() => {
     // Only trigger fetch when loading is explicitly true
@@ -46,6 +47,7 @@ const WashingMachines: React.FC<WashingMachinesProps> = ({
       } finally {
         // Turn off global loading
         setLoading(false);
+        setIndividualLoading(false);
       }
     };
 
@@ -60,7 +62,7 @@ const WashingMachines: React.FC<WashingMachinesProps> = ({
     <div
       className={`
         w-full bg-gray-50 flex-col justify-center items-center
-        ${!isVisible || loading ? "hidden" : "flex"}
+        ${!isVisible || loading || individualLoading ? "hidden" : "flex"}
       `}
     >
       <div className="flex flex-col justify-center items-center w-full">
