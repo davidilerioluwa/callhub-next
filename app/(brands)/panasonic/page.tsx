@@ -1,29 +1,17 @@
 "use client";
-import React, { useState } from "react";
-import Navbar from "./panasonicComponents/Navbar.jsx";
+import React, { useEffect, useState } from "react";
 import AirConditioners from "./panasonicHomeSections.jsx/AirConditioners";
 import Televisions from "./panasonicHomeSections.jsx/Televisions";
+import WashingMachines from "./panasonicHomeSections.jsx/WashingMachines";
 import PanasonicFilter from "./panasonicComponents/PanasonicFilter";
 import Loading from "./panasonicComponents/Loading";
-import { FiFilter } from "react-icons/fi";
-import WashingMachines from "./panasonicHomeSections.jsx/WashingMachines";
 import TopSideBar from "./panasonicComponents/TopSideBar";
+import { FiFilter } from "react-icons/fi";
 import { useSnapshot } from "valtio";
-import { state } from "@/app/store";
-
-// --- TYPES ---
-export interface PanasonicCategory {
-  id: string;
-  label: string;
-  component: React.ComponentType<any> | null;
-  img: string;
-}
-
-// This defines our state as an object where keys are strings and values are booleans
-export type DisplaySectionsState = Record<string, boolean>;
+import { state, BrandCategory } from "@/app/store";
 
 // --- CONSTANTS ---
-const PANASONIC_CATEGORIES: PanasonicCategory[] = [
+const PANASONIC_CATEGORIES: BrandCategory[] = [
   {
     id: "AC",
     label: "Air Conditioners",
@@ -52,34 +40,22 @@ const PANASONIC_CATEGORIES: PanasonicCategory[] = [
 
 const Home: React.FC = () => {
   const [showFilterMobile, setShowFilterMobile] = useState<boolean>(false);
-  const [loading, setLoading] = useState<boolean>(true);
   const snap = useSnapshot(state);
-  // Initialize state dynamically based on the category IDs
-  const [displaySections, setDisplaySections] = useState<DisplaySectionsState>(
-    PANASONIC_CATEGORIES.reduce(
-      (acc, cat) => ({ ...acc, [cat.id]: false }),
-      {},
-    ),
-  );
 
-  const isFiltering = Object.values(displaySections).some(Boolean);
+  // Initialize store with brand categories on mount
+  useEffect(() => {
+    state.initializeCategories(PANASONIC_CATEGORIES);
+  }, []);
 
-  const toggleCategory = (id: string): void => {
-    setLoading(true);
-    setDisplaySections(() => {
-      const newState: DisplaySectionsState = {};
-      PANASONIC_CATEGORIES.forEach((cat) => {
-        newState[cat.id] = cat.id === id;
-      });
-      return newState;
-    });
-    window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
-  };
+  // Determine if any filter is active.
+  // If false, all sections with a component will render.
+  const isFiltering = Object.values(snap.displaySections).some(Boolean);
 
   return (
     <div className="text-black">
-      {/* <Navbar /> */}
+      {/* Sidebar Overlay */}
       {snap.showSideBar && <TopSideBar />}
+
       {/* Hero Section */}
       <div className="h-screen flex items-center justify-center relative py-20 w-full">
         <div className="absolute w-full h-full inset-0">
@@ -109,7 +85,9 @@ const Home: React.FC = () => {
             {PANASONIC_CATEGORIES.map((cat) => (
               <div
                 key={cat.id}
-                onClick={() => toggleCategory(cat.id)}
+                onClick={() =>
+                  state.toggleCategory(cat.id, PANASONIC_CATEGORIES)
+                }
                 className="bg-white/50 backdrop-blur-sm w-40 h-40 md:w-52 md:h-52 xl:w-60 xl:h-60 flex flex-col items-center justify-center gap-2 rounded-lg cursor-pointer hover:bg-white/70 transition-all border border-transparent hover:border-blue-500"
               >
                 <span className="sm:text-lg font-medium text-center px-2">
@@ -140,29 +118,30 @@ const Home: React.FC = () => {
         </span>
       </div>
 
-      {loading && <Loading />}
+      {snap.loading && <Loading />}
 
       <div className="w-full min-h-screen flex flex-col md:flex-row gap-8 px-4 md:px-10 lg:px-12 bg-gray-50 pt-10 md:pt-20">
         <PanasonicFilter
           categories={PANASONIC_CATEGORIES}
-          displaySections={displaySections}
-          setDisplaySections={setDisplaySections}
+          displaySections={snap.displaySections}
           showFilterMobile={showFilterMobile}
           setShowFilterMobile={setShowFilterMobile}
-          setLoading={setLoading}
-          loading={loading}
+          loading={snap.loading}
         />
 
         <div className="flex flex-col gap-10 flex-1">
           {PANASONIC_CATEGORIES.map((cat) => {
             const Section = cat.component;
-            if ((displaySections[cat.id] || !isFiltering) && Section) {
+            // logic: Show if specific ID is true OR if nothing is checked
+            const shouldShow = snap.displaySections[cat.id] || !isFiltering;
+
+            if (shouldShow && Section) {
               return (
                 <Section
                   key={cat.id}
-                  displaySections={displaySections}
-                  setLoading={setLoading}
-                  loading={loading}
+                  displaySections={snap.displaySections}
+                  setLoading={state.setLoading}
+                  loading={snap.loading}
                 />
               );
             }

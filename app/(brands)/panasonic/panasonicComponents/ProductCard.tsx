@@ -1,5 +1,6 @@
 import { useRouter } from "next/navigation";
 import { iProduct } from "@/app/lib/models/Product";
+import Link from "next/link";
 // import { syncLocalImagesToCloudinary } from "@/app/uploadImages";
 // import { repairProductData } from "@/app/lib/repairDb";
 
@@ -34,16 +35,14 @@ const ProductCard = ({ product }: { product: iProduct }) => {
           {" "}
           ₦{product.dealerPrice.toLocaleString()}
         </span>
-        <button
-          className="mt-4 bg-black text-white px-4 py-2 rounded-lg cursor-pointer hover:bg-zinc-800 transition-colors"
-          onClick={
-            () => router.push(`/panasonic/product/${product.serialNumber}`)
-            // syncLocalImagesToCloudinary()
-            // () => repairProductData()
-          }
+        <Link
+          className="mt-4 bg-black text-white px-4 py-2 rounded-lg cursor-pointer hover:bg-zinc-800 transition-colors text-center"
+          href={`/panasonic/product/${product.serialNumber}`}
+          // syncLocalImagesToCloudinary()
+          // () => repairProductData()
         >
           View Details
-        </button>
+        </Link>
       </div>
     </div>
   );

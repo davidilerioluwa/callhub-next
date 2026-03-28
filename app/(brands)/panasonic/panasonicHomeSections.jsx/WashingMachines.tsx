@@ -3,25 +3,22 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { iProduct } from "@/app/lib/models/Product";
 import ProductCard from "../panasonicComponents/ProductCard";
-// Import the shared type from your Home component
-import { DisplaySectionsState } from "../page";
+import { useSnapshot } from "valtio";
+import { state, DisplaySectionsState } from "@/app/store";
 
 interface WashingMachinesProps {
   displaySections: DisplaySectionsState;
-  setDisplaySections: React.Dispatch<
-    React.SetStateAction<DisplaySectionsState>
-  >;
   loading: boolean;
-  setLoading: React.Dispatch<React.SetStateAction<boolean>>;
+  setLoading: (val: boolean) => void;
 }
 
 const WashingMachines: React.FC<WashingMachinesProps> = ({
   displaySections,
-  setDisplaySections,
   loading,
   setLoading,
 }) => {
   const router = useRouter();
+  const snap = useSnapshot(state); // Access global priceRange
   const [products, setProducts] = useState<iProduct[]>([]);
 
   useEffect(() => {
@@ -31,8 +28,12 @@ const WashingMachines: React.FC<WashingMachinesProps> = ({
     const fetchProducts = async () => {
       try {
         const params = new URLSearchParams();
-        // Matching the category name expected by your API
+        // Ensure this matches your specific database category name
         params.append("category", "Washing Machine");
+
+        // Add global price filters to the request
+        params.append("minPrice", String(snap.priceRange[0]));
+        params.append("maxPrice", String(snap.priceRange[1]));
 
         const response = await fetch(`/api/products?${params.toString()}`);
         const data = await response.json();
@@ -43,14 +44,15 @@ const WashingMachines: React.FC<WashingMachinesProps> = ({
       } catch (error) {
         console.error("Error fetching Washing Machine products:", error);
       } finally {
+        // Turn off global loading
         setLoading(false);
       }
     };
 
     fetchProducts();
-  }, [loading, setLoading]);
+  }, [loading, setLoading, snap.priceRange]);
 
-  // Visibility logic
+  // Determine visibility: Show if 'WashingMachines' filter is on OR if no filters are selected
   const isFiltering = Object.values(displaySections).some(Boolean);
   const isVisible = displaySections.WashingMachines || !isFiltering;
 
@@ -65,9 +67,15 @@ const WashingMachines: React.FC<WashingMachinesProps> = ({
         <div className="mx-auto w-full">
           <div className="flex items-center justify-between mb-6 border-b pb-2">
             <h2 className="text-2xl font-bold text-black">Washing Machines</h2>
-            <span className="text-sm text-gray-500">
-              {products.length} Products
-            </span>
+            <div className="flex flex-col items-end">
+              <span className="text-sm text-gray-500">
+                {products.length} Products
+              </span>
+              <span className="text-[10px] text-blue-600 font-medium">
+                ₦{snap.priceRange[0].toLocaleString()} - ₦
+                {snap.priceRange[1].toLocaleString()}
+              </span>
+            </div>
           </div>
 
           {products.length > 0 ? (
@@ -78,7 +86,7 @@ const WashingMachines: React.FC<WashingMachinesProps> = ({
             </div>
           ) : (
             <div className="py-12 text-center text-gray-400 border-2 border-dashed border-gray-200 rounded-xl">
-              No Washing Machines found.
+              No Washing Machines found within this price range.
             </div>
           )}
         </div>
