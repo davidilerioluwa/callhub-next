@@ -7,7 +7,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { getOrCreateGuestId } from "@/app/lib/getOrCreateGuestId";
 import { state } from "@/app/store";
-// import dbConnect from "@/app/lib/dbConnect";
+import { Loader2 } from "lucide-react";
 
 const PanasonicProductPage = ({
   params,
@@ -15,11 +15,9 @@ const PanasonicProductPage = ({
   params: Promise<{ id: string }>;
 }) => {
   const [product, setProduct] = useState<iProduct | null>(null);
+  const [loading, setLoading] = useState(true);
   const resolvedParams = use(params);
   const id = resolvedParams.id;
-  // const product =
-  //   airConditioners.find((ac) => ac.id === parseInt(id)) ||
-  //   panasonicTVs.find((tv) => tv.id === parseInt(id));
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -31,6 +29,7 @@ const PanasonicProductPage = ({
 
         if (response.status === 200) {
           setProduct(data.products[0]);
+          setLoading(false);
         }
       } catch (error) {
         console.log(error);
@@ -74,6 +73,13 @@ const PanasonicProductPage = ({
     }
   };
 
+  if (loading)
+    return (
+      <div className="w-full h-screen flex justify-center items-center">
+        <Loader2 className="animate-spin" />
+      </div>
+    );
+
   if (!product) {
     return <div className="pt-28 text-center">Product not found</div>;
   }
@@ -101,8 +107,16 @@ const PanasonicProductPage = ({
 
           <div>
             <h2 className="text-xl font-medium">Description</h2>
-            <div className="flex flex-col">
+            <div className="flex flex-col gap-2">
               <span>{product.description}</span>
+              <span className="font-medium">
+                Model Code: {product.productCode}
+              </span>
+              {product.country && (
+                <span className="font-medium">
+                  Country Of Origin: {product.country}
+                </span>
+              )}
               {product.productLink && (
                 <Link
                   target="_blank"

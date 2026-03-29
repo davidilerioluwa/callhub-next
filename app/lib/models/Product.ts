@@ -10,6 +10,7 @@ export interface iProduct extends Document {
   promoPrice?: number;
   productLink?: string;
   image?: string;
+  productCode: string;
 }
 
 const productSchema: Schema = new mongoose.Schema({
