@@ -14,6 +14,7 @@ import CartItem from "./CartItem";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { FaAngleRight } from "react-icons/fa";
+import ShippingDetails from "../../panasonicComponents/ShippingDetails";
 
 const Page = () => {
   const [quantity, setQuantity] = useState(1);
@@ -28,6 +29,7 @@ const Page = () => {
   const [updatingQuantity, setUpdatingQuantity] = useState(false);
   const [loading, setLoading] = useState(true);
   const [updatingCheckout, setUpdatingCheckout] = useState(false);
+  const [showShippingDetails, setShowShippingDetails] = useState(false);
   const updateTotals = (amount: number, productId: string) => {
     setTotals((prevTotals) => {
       // 1. Check if the productId already exists in our array
@@ -120,6 +122,9 @@ const Page = () => {
 
       {/* 2. CHECKOUT SUMMARY SECTION */}
       <div className="col-span-1 md:col-span-2 flex flex-col gap-6 mb-10 pt-4">
+        {showShippingDetails && (
+          <ShippingDetails setShowShippingDetails={setShowShippingDetails} />
+        )}
         <div className="bg-white border border-gray-200 drop-shadow-sm rounded-xl p-6">
           <h3 className="text-xl font-bold mb-4 text-gray-900">
             Order Summary
@@ -137,14 +142,17 @@ const Page = () => {
             </div>
             <div className="flex justify-between text-gray-600">
               <span>Shipping</span>
-              <span className="text-green-600 font-extralight text-red-500 flex items-center">
+              <span
+                className="text-green-600 font-extralight text-red-500 flex items-center cursor-pointer"
+                onClick={() => setShowShippingDetails(!showShippingDetails)}
+              >
                 <span className="font-medium">Add Shipping Details</span>
                 <FaAngleRight size={20} />
               </span>
             </div>
             <div className="flex justify-between items-center pt-4 border-t border-gray-100 mt-2">
               <span className="text-lg font-bold">Total</span>
-              <span className="text-2xl text-black font-black">
+              <span className="text-xl text-black font-black">
                 {updatingQuantity ? (
                   <span className=" ">
                     <Loader2 className="animate-spin" />
