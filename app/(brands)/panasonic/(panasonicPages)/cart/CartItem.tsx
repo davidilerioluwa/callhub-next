@@ -10,11 +10,17 @@ const CartItem = ({
   updateTotals,
   updatingQuantity,
   setUpdatingQuantity,
+  setUpdatingCheckout,
+  itemIndex,
+  setCartItems,
 }: {
   item: iCart;
   updateTotals: (amount: number, productId: string) => void;
   updatingQuantity: boolean;
   setUpdatingQuantity: React.Dispatch<React.SetStateAction<boolean>>;
+  setUpdatingCheckout: React.Dispatch<React.SetStateAction<boolean>>;
+  itemIndex: number;
+  setCartItems: React.Dispatch<React.SetStateAction<iCart[]>>;
 }) => {
   const [product, setProduct] = useState<iProduct | null>(null);
   const [quantity, setQuantity] = useState(Number(item?.quantity));
@@ -39,12 +45,13 @@ const CartItem = ({
   // Update DB when quantity changes
   useEffect(() => {
     // Prevent API call on initial mount if quantity hasn't changed
-    if (quantity === Number(item.quantity)) return;
 
+    if (quantity === Number(item.quantity)) return;
+    setUpdatingCheckout(true);
     const updateCartQty = async () => {
       setUpdatingQuantity(true);
       try {
-        await fetch("/api/cart", {
+        const response = await fetch("/api/cart", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -54,10 +61,18 @@ const CartItem = ({
             userId: item.userId,
           }),
         });
+        const data = await response.json();
+        if (response.status === 200) {
+          const newCartItem = data.updatedItem;
+          setCartItems((prevItems) =>
+            prevItems.map((item, i) => (i === itemIndex ? newCartItem : item)),
+          );
+        }
       } catch (error) {
         console.error("Failed to update quantity", error);
       } finally {
         setUpdatingQuantity(false);
+        setUpdatingCheckout(false);
       }
     };
 

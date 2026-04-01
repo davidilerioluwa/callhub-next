@@ -26,7 +26,7 @@ const Page = () => {
   >([]);
   const [updatingQuantity, setUpdatingQuantity] = useState(false);
   const [loading, setLoading] = useState(true);
-
+  const [updatingCheckout, setUpdatingCheckout] = useState(false);
   const updateTotals = (amount: number, productId: string) => {
     setTotals((prevTotals) => {
       // 1. Check if the productId already exists in our array
@@ -100,13 +100,16 @@ const Page = () => {
             </TableHeader>
 
             <TableBody>
-              {cartItems.map((item) => (
+              {cartItems.map((item, i) => (
                 <CartItem
-                  key={String(item.productId)}
+                  key={String(i)}
                   item={item}
+                  itemIndex={i}
                   updateTotals={updateTotals}
                   updatingQuantity={updatingQuantity}
                   setUpdatingQuantity={setUpdatingQuantity}
+                  setUpdatingCheckout={setUpdatingCheckout}
+                  setCartItems={setCartItems}
                 />
               ))}
             </TableBody>
@@ -152,7 +155,7 @@ const Page = () => {
             disabled={updatingQuantity}
             className="w-full mt-6 h-12 text-lg font-semibold bg-black hover:bg-zinc-800 transition-all text-white rounded-md"
           >
-            {updatingQuantity ? (
+            {updatingQuantity || updatingCheckout ? (
               <span className="text-[10px] w-full flex justify-center animate-spin">
                 <Loader2 />
               </span>
