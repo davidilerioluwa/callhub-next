@@ -13,6 +13,7 @@ import { iCart } from "@/app/lib/models/Cart";
 import CartItem from "./CartItem";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { FaAngleRight } from "react-icons/fa";
 
 const Page = () => {
   const [quantity, setQuantity] = useState(1);
@@ -136,7 +137,10 @@ const Page = () => {
             </div>
             <div className="flex justify-between text-gray-600">
               <span>Shipping</span>
-              <span className="text-green-600 font-medium">Free</span>
+              <span className="text-green-600 font-extralight text-red-500 flex items-center">
+                <span className="font-medium">Add Shipping Details</span>
+                <FaAngleRight size={20} />
+              </span>
             </div>
             <div className="flex justify-between items-center pt-4 border-t border-gray-100 mt-2">
               <span className="text-lg font-bold">Total</span>
