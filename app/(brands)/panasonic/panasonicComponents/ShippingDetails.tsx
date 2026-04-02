@@ -146,13 +146,13 @@ const ShippingDetails = ({ setShowShippingDetails }: ShippingProps) => {
                     Contact Info
                   </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex flex-col md::grid grid-cols-1 md:grid-cols-2 gap-4">
                   <input
                     value={fullname}
                     onChange={(e) => setFullname(e.target.value)}
                     type="text"
                     placeholder="Full Name"
-                    className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:outline-none transition-all"
+                    className="w-full p-3 border col-span-1 border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:outline-none transition-all"
                   />
                   <input
                     value={phone}
