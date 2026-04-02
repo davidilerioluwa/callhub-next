@@ -1,8 +1,45 @@
 import mongoose, { Schema, Document } from "mongoose";
 
+export interface IUser extends Document {
+  email?: string;
+  phoneNumber?: string;
+  fullname?: string;
+  address?: string;
+  state?: string;
+  region?: string;
+  guestId?: string;
+}
+
 const userSchema: Schema = new mongoose.Schema({
+  guestId: {
+    type: String,
+    required: false,
+  },
   email: {
     type: String,
-    required: true,
+    required: false,
+  },
+  phoneNumber: {
+    type: String,
+    required: false,
+  },
+  fullname: {
+    type: String,
+    required: false,
+  },
+  address: {
+    type: String,
+    required: false,
+  },
+  state: {
+    type: String,
+    required: false,
+  },
+  region: {
+    type: String,
+    required: false,
   },
 });
+const User = mongoose.models.User || mongoose.model<IUser>("User", userSchema);
+
+export default User;

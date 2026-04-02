@@ -1,9 +1,16 @@
 "use client";
-import React, { useState } from "react";
-import { X, MapPin, Phone, User, Truck, ChevronRight } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import {
+  X,
+  MapPin,
+  User,
+  ChevronRight,
+  Loader2,
+  Mail,
+  Phone,
+} from "lucide-react";
 
-// Example location data - move this to a separate config file later
-const LOCATIONS = [
+const regions = [
   { id: "lagos-island", label: "Lagos Island", price: 5000 },
   { id: "lagos-mainland", label: "Lagos Mainland", price: 3500 },
   { id: "abuja", label: "Abuja", price: 12000 },
@@ -11,16 +18,95 @@ const LOCATIONS = [
   { id: "kano", label: "Kano", price: 18000 },
 ];
 
-const ShippingDetails = ({
-  setShowShippingDetails,
-}: {
+interface ShippingProps {
   setShowShippingDetails: React.Dispatch<React.SetStateAction<boolean>>;
-}) => {
-  const [selectedLocation, setSelectedLocation] = useState("");
+}
 
-  const handleLocationChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const loc = LOCATIONS.find((l) => l.id === e.target.value);
-    setSelectedLocation(e.target.value);
+const ShippingDetails = ({ setShowShippingDetails }: ShippingProps) => {
+  // Individual States
+  const [fullname, setFullname] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [address, setAddress] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState("");
+
+  // Status States
+  const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(false);
+
+  // 1. GET: Fetch details on mount
+  const guestId = localStorage.getItem("guestId");
+  const userId = localStorage.getItem("userId");
+  useEffect(() => {
+    if (!guestId) return;
+
+    const fetchUserDetails = async () => {
+      setFetching(true);
+      try {
+        const identifier = userId
+          ? `userId=${userId}`
+          : guestId
+            ? `guestId=${guestId}`
+            : "";
+        // console.log(`/api/user?${identifier}`);
+
+        const res = await fetch(
+          // This picks UserId first, then guestId, then empty string
+          `/api/profile?${identifier}`,
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (data) {
+            setFullname(data.fullname || "");
+            setPhone(data.phoneNumber || "");
+            setEmail(data.email || "");
+            setAddress(data.address || "");
+            setSelectedRegion(data.region || "");
+          }
+        }
+      } catch (err) {
+        console.error("Failed to load user info", err);
+      } finally {
+        setFetching(false);
+      }
+    };
+    fetchUserDetails();
+  }, [guestId]);
+
+  // 2. POST: Handle Submission
+  const handleSubmit = async () => {
+    setLoading(true);
+
+    // Bundle individual states into the expected API format
+    const payload = {
+      fullname,
+      phoneNumber: phone,
+      email,
+      address,
+      region: selectedRegion,
+      state: "Lagos",
+      guestId: guestId,
+    };
+
+    try {
+      const response = await fetch("/api/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      console.log(response);
+
+      if (response.ok) {
+        const regionData = regions.find((r) => r.id === selectedRegion);
+        setShowShippingDetails(false);
+      } else {
+        alert("Something went wrong saving your details.");
+      }
+    } catch (error) {
+      console.error("Submit error:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -33,7 +119,7 @@ const ShippingDetails = ({
               Delivery Details
             </h2>
             <p className="text-sm text-gray-500">
-              Where should we send your order?
+              Update your shipping information below
             </p>
           </div>
           <button
@@ -45,75 +131,95 @@ const ShippingDetails = ({
         </div>
 
         <div className="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
-          {/* Contact Section */}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 mb-1">
-              <User size={16} />
-              <span className="text-xs font-bold uppercase tracking-wider">
-                Contact Info
-              </span>
+          {fetching ? (
+            <div className="flex flex-col items-center justify-center py-12 text-gray-400">
+              <Loader2 className="animate-spin mb-2" />
+              <p className="text-sm">Retrieving your profile...</p>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <input
-                type="text"
-                placeholder="Full Name"
-                className="w-full p-3  border border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:outline-none transition-all"
-              />
-              <div className="relative">
-                <input
-                  type="tel"
-                  placeholder="Phone Number"
-                  className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:outline-none transition-all"
-                />
+          ) : (
+            <>
+              {/* Contact Info */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-gray-500">
+                  <User size={16} />
+                  <span className="text-xs font-bold uppercase tracking-wider">
+                    Contact Info
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <input
+                    value={fullname}
+                    onChange={(e) => setFullname(e.target.value)}
+                    type="text"
+                    placeholder="Full Name"
+                    className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:outline-none transition-all"
+                  />
+                  <input
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    type="tel"
+                    placeholder="Phone Number"
+                    className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:outline-none transition-all"
+                  />
+                  <div className="col-span-2">
+                    <input
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      type="email"
+                      placeholder="Email Address"
+                      className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:outline-none transition-all"
+                    />
+                  </div>
+                </div>
               </div>
-              <div className="relative col-span-2">
-                <input
-                  type="tel"
-                  placeholder="Email Address"
-                  className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:outline-none transition-all"
-                />
+
+              {/* Delivery Address */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 text-gray-500">
+                  <MapPin size={16} />
+                  <span className="text-xs font-bold uppercase tracking-wider">
+                    Delivery Address
+                  </span>
+                </div>
+                <div className="space-y-4">
+                  <select
+                    value={selectedRegion}
+                    onChange={(e) => setSelectedRegion(e.target.value)}
+                    className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-black appearance-none cursor-pointer"
+                  >
+                    <option value="">Select Region</option>
+                    {regions.map((loc) => (
+                      <option key={loc.id} value={loc.id}>
+                        {loc.label} — ₦{loc.price.toLocaleString()}
+                      </option>
+                    ))}
+                  </select>
+                  <textarea
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Street Address, House No, Landmarks..."
+                    rows={3}
+                    className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:outline-none transition-all"
+                  />
+                </div>
               </div>
-            </div>
-          </div>
-
-          {/* Location Selection */}
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 mb-1">
-              <MapPin size={16} />
-              <span className="text-xs font-bold uppercase tracking-wider">
-                Delivery Address
-              </span>
-            </div>
-
-            <div className="space-y-4">
-              <select
-                value={selectedLocation}
-                onChange={handleLocationChange}
-                className="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-black appearance-none cursor-pointer"
-              >
-                <option value="">Select State/Region</option>
-                {LOCATIONS.map((loc) => (
-                  <option key={loc.id} value={loc.id}>
-                    {loc.label} — ₦{loc.price.toLocaleString()}
-                  </option>
-                ))}
-              </select>
-
-              <textarea
-                placeholder="Detailed Street Address (House No, Street Name, etc.)"
-                rows={3}
-                className="w-full p-3  border border-gray-200 rounded-xl focus:ring-2 focus:ring-black focus:outline-none transition-all"
-              />
-            </div>
-          </div>
+            </>
+          )}
         </div>
 
-        {/* Footer / Confirm */}
+        {/* Footer */}
         <div className="p-6 bg-gray-50/50 border-t border-gray-100 mt-2">
-          <button className="w-full bg-black text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-zinc-800 transition-all active:scale-[0.98]">
-            Confirm Delivery Details
-            <ChevronRight size={18} />
+          <button
+            onClick={handleSubmit}
+            disabled={loading || !selectedRegion || !fullname}
+            className="w-full bg-black text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-zinc-800 transition-all active:scale-[0.98] disabled:bg-gray-300 disabled:cursor-not-allowed"
+          >
+            {loading ? (
+              <Loader2 className="animate-spin" size={20} />
+            ) : (
+              "Confirm Details"
+            )}
+            {!loading && <ChevronRight size={18} />}
           </button>
         </div>
       </div>
