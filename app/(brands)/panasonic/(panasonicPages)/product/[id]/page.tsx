@@ -39,7 +39,7 @@ const PanasonicProductPage = ({
   }, [id]);
 
   const addItemToCart = async () => {
-    const guestId = getOrCreateGuestId();
+    const guestId = await getOrCreateGuestId();
     if (!guestId) return; // Safety check for SSR
     try {
       toast.loading("adding Item to cart");

@@ -10,7 +10,6 @@ import { useSnapshot } from "valtio";
 const Navbar = () => {
   const router = useRouter();
   const snap = useSnapshot(state);
-  console.log(snap.showSideBar);
 
   useEffect(() => {
     const guestId = localStorage.getItem("guestId");

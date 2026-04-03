@@ -1,8 +1,12 @@
-export const getOrCreateGuestId = (): string => {
-  // Check if we are in the browser (Next.js SSR safety)
-  if (typeof window === "undefined") return "";
+import { syncGuestToDb } from "./actions/syncGuestToDb";
 
+export const getOrCreateGuestId = async () => {
+  // Check if we are in the browser (Next.js SSR safety)
+
+  if (typeof window === "undefined") return "";
+  console.log("hi");
   const existingId = localStorage.getItem("guestId");
+  console.log(existingId);
   if (existingId) return existingId;
 
   // Generate 12 random alphanumeric characters
@@ -10,7 +14,8 @@ export const getOrCreateGuestId = (): string => {
   const part1 = Math.random().toString(36).substring(2, 8);
   const part2 = Math.random().toString(36).substring(2, 8);
   const newId = (part1 + part2).toUpperCase();
-
+  await syncGuestToDb(newId);
   localStorage.setItem("guestId", newId);
+
   return newId;
 };

@@ -9,6 +9,7 @@ import {
   Mail,
   Phone,
 } from "lucide-react";
+import { toast } from "sonner";
 
 const regions = [
   { id: "lagos-island", label: "Lagos Island", price: 5000 },
@@ -20,9 +21,13 @@ const regions = [
 
 interface ShippingProps {
   setShowShippingDetails: React.Dispatch<React.SetStateAction<boolean>>;
+  fetchUserDetailsInPageTsx: () => Promise<void>;
 }
 
-const ShippingDetails = ({ setShowShippingDetails }: ShippingProps) => {
+const ShippingDetails = ({
+  setShowShippingDetails,
+  fetchUserDetailsInPageTsx,
+}: ShippingProps) => {
   // Individual States
   const [fullname, setFullname] = useState("");
   const [phone, setPhone] = useState("");
@@ -48,12 +53,7 @@ const ShippingDetails = ({ setShowShippingDetails }: ShippingProps) => {
           : guestId
             ? `guestId=${guestId}`
             : "";
-        // console.log(`/api/user?${identifier}`);
-
-        const res = await fetch(
-          // This picks UserId first, then guestId, then empty string
-          `/api/profile?${identifier}`,
-        );
+        const res = await fetch(`/api/profile?${identifier}`);
         if (res.ok) {
           const data = await res.json();
           if (data) {
@@ -99,6 +99,8 @@ const ShippingDetails = ({ setShowShippingDetails }: ShippingProps) => {
       if (response.ok) {
         const regionData = regions.find((r) => r.id === selectedRegion);
         setShowShippingDetails(false);
+        fetchUserDetailsInPageTsx();
+        toast.success("Your Shipping Details has been sucessfully Updated");
       } else {
         alert("Something went wrong saving your details.");
       }

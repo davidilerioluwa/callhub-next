@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { FaAngleRight } from "react-icons/fa";
 import ShippingDetails from "../../panasonicComponents/ShippingDetails";
+import Link from "next/link";
 
 const Page = () => {
   const [quantity, setQuantity] = useState(1);
@@ -30,6 +31,12 @@ const Page = () => {
   const [loading, setLoading] = useState(true);
   const [updatingCheckout, setUpdatingCheckout] = useState(false);
   const [showShippingDetails, setShowShippingDetails] = useState(false);
+  const [fullname, setFullname] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [address, setAddress] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState("");
+  const isMissingShippingDetails = !(fullname && phone && address && email);
   const updateTotals = (amount: number, productId: string) => {
     setTotals((prevTotals) => {
       // 1. Check if the productId already exists in our array
@@ -54,11 +61,40 @@ const Page = () => {
     }, 0);
     setSubTotal(subTotal);
   }, [totals]);
+  const fetchUserDetails = async () => {
+    const guestId = localStorage.getItem("guestId");
+    const userId = localStorage.getItem("userId");
+    try {
+      const identifier = userId
+        ? `userId=${userId}`
+        : guestId
+          ? `guestId=${guestId}`
+          : "";
+      const res = await fetch(`/api/profile?${identifier}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data) {
+          setFullname(data.fullname || "");
+          setPhone(data.phoneNumber || "");
+          setEmail(data.email || "");
+          setAddress(data.address || "");
+          setSelectedRegion(data.region || "");
+        }
+      }
+    } catch (err) {
+      console.error("Failed to load user info", err);
+    } finally {
+    }
+  };
 
   useEffect(() => {
     const guestId = localStorage.getItem("guestId");
+    const userId = localStorage.getItem("userId");
     if (guestId) {
+      fetchUserDetails();
       const fetchCart = async () => {
+        console.log("trying");
+
         const params = new URLSearchParams();
         params.append("guestId", guestId);
         const response = await fetch(`/api/cart?${params.toString()}`);
@@ -66,6 +102,8 @@ const Page = () => {
           const data = await response.json();
           if (data.error) {
             toast.error("sorry something went wrong");
+            setLoading(false);
+            setCartItems([]);
           } else {
             setCartItems(data.items);
             setLoading(false);
@@ -73,6 +111,8 @@ const Page = () => {
         } catch (error) {}
       };
       fetchCart();
+    } else {
+      setLoading(false);
     }
   }, []);
 
@@ -85,6 +125,18 @@ const Page = () => {
       </div>
     );
 
+  if (!loading && cartItems.length === 0)
+    return (
+      <div className="w-full h-dvh flex flex-col gap-2 justify-center items-center ">
+        <span>No Items in Cart, Keep browsing to add items to you cart</span>
+        <Link
+          href={"/panasonic"}
+          className="black py-2 rounded-md px-10 bg-black text-white"
+        >
+          Browse
+        </Link>
+      </div>
+    );
   return (
     <div className="bg-gray-100 w-full min-h-screen pt-24 p-4 md:px-10 grid grid-cols-1 md:grid-cols-6 md:gap-8 items-start">
       {/* 1. SHOPPING CART SECTION */}
@@ -123,7 +175,10 @@ const Page = () => {
       {/* 2. CHECKOUT SUMMARY SECTION */}
       <div className="col-span-1 md:col-span-2 flex flex-col gap-6 mb-10 pt-4">
         {showShippingDetails && (
-          <ShippingDetails setShowShippingDetails={setShowShippingDetails} />
+          <ShippingDetails
+            fetchUserDetailsInPageTsx={fetchUserDetails}
+            setShowShippingDetails={setShowShippingDetails}
+          />
         )}
         <div className="bg-white border border-gray-200 drop-shadow-sm rounded-xl p-6">
           <h3 className="text-xl font-bold mb-4 text-gray-900">
@@ -143,11 +198,20 @@ const Page = () => {
             <div className="flex justify-between text-gray-600">
               <span>Shipping</span>
               <span
-                className="text-green-600 font-extralight text-red-500 flex items-center cursor-pointer"
+                className="flex items-center cursor-pointer font-medium"
                 onClick={() => setShowShippingDetails(!showShippingDetails)}
               >
-                <span className="font-medium">Add Shipping Details</span>
-                <FaAngleRight size={20} />
+                {isMissingShippingDetails ? (
+                  <>
+                    <span className="text-red-500">Add Shipping Details</span>
+                    <FaAngleRight size={20} className="text-red-500" />
+                  </>
+                ) : (
+                  <>
+                    <span className="text-blue-600">View Shipping Details</span>
+                    <FaAngleRight size={20} className="text-blue-600" />
+                  </>
+                )}
               </span>
             </div>
             <div className="flex justify-between items-center pt-4 border-t border-gray-100 mt-2">
@@ -164,16 +228,29 @@ const Page = () => {
             </div>
           </div>
           <button
-            disabled={updatingQuantity}
+            disabled={updatingQuantity || updatingCheckout}
+            onClick={() => {
+              if (isMissingShippingDetails) {
+                setShowShippingDetails(true);
+              } else {
+                console.log("proceeding to checkout");
+                toast.loading("proceeding to checkout");
+              }
+            }}
             className="w-full mt-6 h-12 text-lg font-semibold bg-black hover:bg-zinc-800 transition-all text-white rounded-md"
           >
-            {updatingQuantity || updatingCheckout ? (
+            {(updatingQuantity ||
+              (updatingCheckout && !isMissingShippingDetails)) && (
               <span className="text-[10px] w-full flex justify-center animate-spin">
                 <Loader2 />
               </span>
-            ) : (
-              "Proceed to Checkout"
             )}
+            {isMissingShippingDetails && "Update Shipping Details"}
+
+            {!updatingCheckout &&
+              !updatingQuantity &&
+              !isMissingShippingDetails &&
+              "Proceed to Checkout"}
           </button>
         </div>
 

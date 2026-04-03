@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
   const title = response.title;
   // const userSession= await getUserSession()
   const guestId = response.guestId;
-  console.log(response);
+  // console.log(response);
 
   await dbConnect();
   try {
@@ -53,7 +53,7 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get("userId");
     const guestId = searchParams.get("guestId");
-    console.log(guestId);
+    // console.log("guestId: ", guestId);
 
     await dbConnect();
 
@@ -69,7 +69,7 @@ export async function GET(req: NextRequest) {
     }
 
     const cartItems = await Cart.find(query).sort({ createdAt: -1 });
-    console.log(cartItems);
+    // console.log(cartItems);
 
     return NextResponse.json(
       {
