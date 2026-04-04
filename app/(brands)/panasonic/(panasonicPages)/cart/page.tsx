@@ -1,5 +1,5 @@
 "use client";
-
+import dynamic from "next/dynamic"; // No curly braces around 'dynamic'
 import React, { useEffect, useState } from "react";
 import {
   Table,
@@ -16,6 +16,11 @@ import { Loader2 } from "lucide-react";
 import { FaAngleRight } from "react-icons/fa";
 import ShippingDetails from "../../panasonicComponents/ShippingDetails";
 import Link from "next/link";
+// import { PaystackButton } from "react-paystack";
+const PaystackButton = dynamic(
+  () => import("react-paystack").then((mod) => mod.PaystackButton),
+  { ssr: false },
+);
 
 const Page = () => {
   const [quantity, setQuantity] = useState(1);
@@ -227,31 +232,41 @@ const Page = () => {
               </span>
             </div>
           </div>
-          <button
-            disabled={updatingQuantity || updatingCheckout}
-            onClick={() => {
-              if (isMissingShippingDetails) {
-                setShowShippingDetails(true);
-              } else {
-                console.log("proceeding to checkout");
-                toast.loading("proceeding to checkout");
-              }
-            }}
-            className="w-full mt-6 h-12 text-lg font-semibold bg-black hover:bg-zinc-800 transition-all text-white rounded-md"
-          >
-            {(updatingQuantity ||
-              (updatingCheckout && !isMissingShippingDetails)) && (
-              <span className="text-[10px] w-full flex justify-center animate-spin">
-                <Loader2 />
-              </span>
-            )}
-            {isMissingShippingDetails && "Update Shipping Details"}
-
-            {!updatingCheckout &&
-              !updatingQuantity &&
-              !isMissingShippingDetails &&
-              "Proceed to Checkout"}
-          </button>
+          {isMissingShippingDetails || updatingQuantity || updatingCheckout ? (
+            /* Standard Button for Loading or Missing Details states */
+            <button
+              disabled={updatingQuantity || updatingCheckout}
+              onClick={() => {
+                if (isMissingShippingDetails) {
+                  setShowShippingDetails(true);
+                }
+              }}
+              className="w-full mt-6 h-12 text-lg font-semibold bg-black hover:bg-zinc-800 transition-all text-white rounded-md flex items-center justify-center"
+            >
+              {updatingQuantity ||
+              (updatingCheckout && !isMissingShippingDetails) ? (
+                <span className="animate-spin">
+                  <Loader2 size={20} />
+                </span>
+              ) : (
+                "Update Shipping Details"
+              )}
+            </button>
+          ) : (
+            /* Paystack Button when everything is ready */
+            <PaystackButton
+              amount={subTotal * 100} // Paystack expects Kobo/Cents (3000 * 100 = 3000 Naira)
+              publicKey="pk_test_0082c73ee9c94eed26650d4e6bf5d82539722119"
+              email="davidilerioluwa1998@gmail.com"
+              text="Proceed to Checkout"
+              onSuccess={(reference) => {
+                console.log("Payment Successful", reference);
+                toast.success("Payment Successful!");
+              }}
+              onClose={() => toast.error("Payment Cancelled")}
+              className="w-full mt-6 h-12 text-lg font-semibold bg-black hover:bg-zinc-800 transition-all text-white rounded-md"
+            />
+          )}
         </div>
 
         <div className="bg-zinc-900 rounded-xl p-6 text-white mb-20 md:mb-0">
