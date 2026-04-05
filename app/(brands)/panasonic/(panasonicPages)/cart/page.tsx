@@ -16,7 +16,6 @@ import { Loader2 } from "lucide-react";
 import { FaAngleRight } from "react-icons/fa";
 import ShippingDetails from "../../panasonicComponents/ShippingDetails";
 import Link from "next/link";
-// import { PaystackButton } from "react-paystack";
 const PaystackButton = dynamic(
   () => import("react-paystack").then((mod) => mod.PaystackButton),
   { ssr: false },
@@ -256,7 +255,9 @@ const Page = () => {
             /* Paystack Button when everything is ready */
             <PaystackButton
               amount={subTotal * 100} // Paystack expects Kobo/Cents (3000 * 100 = 3000 Naira)
-              publicKey="pk_test_0082c73ee9c94eed26650d4e6bf5d82539722119"
+              publicKey={
+                (process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY as string) || ""
+              }
               email="davidilerioluwa1998@gmail.com"
               text="Proceed to Checkout"
               onSuccess={(reference) => {

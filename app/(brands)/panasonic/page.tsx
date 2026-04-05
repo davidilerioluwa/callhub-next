@@ -55,7 +55,7 @@ const Home: React.FC = () => {
   return (
     <div className="text-black">
       {/* Sidebar Overlay */}
-      {snap.showSideBar && <TopSideBar />}
+      {/* {snap.showSideBar && <TopSideBar />} */}
 
       {/* Hero Section */}
       <div className="h-screen flex items-center justify-center relative py-20 w-full">

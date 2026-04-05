@@ -2,8 +2,10 @@
 import { state } from "@/app/store";
 import React from "react";
 import { BiSolidRightArrowAlt } from "react-icons/bi";
+import { useSnapshot } from "valtio";
 
 const TopSideBar = () => {
+  const snap = useSnapshot(state);
   // Mapping labels to the specific IDs used in your store
   const categories = [
     { label: "Air Conditioners", id: "AC" },
@@ -29,7 +31,7 @@ const TopSideBar = () => {
 
   return (
     <div
-      className="fixed top-18.25 p-6 md:p-10 px-4 md:px-8 xl:px-20 md:top-18 backdrop-blur-lg left-0 bg-white/10 w-full h-screen z-50 flex flex-col gap-4"
+      className={`fixed top-18.25 p-6 md:p-10 px-4 md:px-8 xl:px-20 md:top-18 backdrop-blur-lg left-0 bg-white/10 w-full h-screen z-50 flex flex-col gap-4 ${snap.showSideBar ? "block" : "hidden"}`}
       onClick={() => (state.showSideBar = false)}
     >
       <h1 className="text-2xl font-bold">Categories</h1>
