@@ -1,5 +1,5 @@
-// import Order, { iOrder } from "@/models/Order";
-// import dbConnect from "@/lib/dbConnect";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 import dbConnect from "@/app/lib/dbConnect";
 import Order, { iOrder } from "@/app/lib/models/Orders";
 import OrderRow from "./components/OrderRow";
