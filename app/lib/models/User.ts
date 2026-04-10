@@ -8,10 +8,15 @@ export interface IUser extends Document {
   state?: string;
   region?: string;
   guestId?: string;
+  userId?: string;
 }
 
 const userSchema: Schema = new mongoose.Schema({
   guestId: {
+    type: String,
+    required: false,
+  },
+  userId: {
     type: String,
     required: false,
   },

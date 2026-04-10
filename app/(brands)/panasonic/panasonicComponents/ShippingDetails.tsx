@@ -10,10 +10,29 @@ import {
   Phone,
 } from "lucide-react";
 import { toast } from "sonner";
+import { IUser } from "@/app/lib/models/User";
 
 const regions = [
-  { id: "lagos-island", label: "Lagos Island", price: 5000 },
-  { id: "lagos-mainland", label: "Lagos Mainland", price: 3500 },
+  { id: "agege", label: "Agege", price: 25000 },
+  { id: "ajeromi-ifelodun", label: "Ajeromi-Ifelodun", price: 25000 },
+  { id: "alimosho", label: "Alimosho", price: 25000 },
+  { id: "amuwo-odofin", label: "Amuwo-Odofin", price: 40000 },
+  { id: "apapa", label: "Apapa", price: 40000 },
+  { id: "badagry", label: "Badagry", price: 40000 },
+  { id: "epe", label: "Epe", price: 25000 },
+  { id: "eti-osa", label: "Eti-Osa", price: 20000 },
+  { id: "ibeju-lekki", label: "Ibeju-Lekki", price: 20000 },
+  { id: "ifako-ijaiye", label: "Ifako-Ijaiye", price: 25000 },
+  { id: "ikeja", label: "Ikeja", price: 25000 },
+  { id: "ikorodu", label: "Ikorodu", price: 40000 },
+  { id: "kosofe", label: "Kosofe", price: 25000 },
+  { id: "lagos-island", label: "Lagos Island", price: 20000 },
+  { id: "lagos-mainland", label: "Lagos Mainland", price: 25000 },
+  { id: "mushin", label: "Mushin", price: 25000 },
+  { id: "ojo", label: "Ojo", price: 25000 },
+  { id: "oshodi-isolo", label: "Oshodi-Isolo", price: 25000 },
+  { id: "shomolu", label: "Shomolu", price: 25000 },
+  { id: "surulere", label: "Surulere", price: 25000 },
   { id: "abuja", label: "Abuja", price: 12000 },
   { id: "port-harcourt", label: "Port Harcourt", price: 15000 },
   { id: "kano", label: "Kano", price: 18000 },
@@ -21,7 +40,7 @@ const regions = [
 
 interface ShippingProps {
   setShowShippingDetails: React.Dispatch<React.SetStateAction<boolean>>;
-  fetchUserDetailsInPageTsx: () => Promise<void>;
+  fetchUserDetailsInPageTsx: () => Promise<IUser>;
 }
 
 const ShippingDetails = ({
