@@ -9,6 +9,7 @@ export default async function AdminOrdersPage() {
   await dbConnect();
   // Fetch orders, sorted by most recent
   const orders: iOrder[] = await Order.find({}).sort({ createdAt: -1 }).lean();
+  console.log(orders);
 
   return (
     <div className="p-6 bg-gray-50 min-h-screen pt-24">
