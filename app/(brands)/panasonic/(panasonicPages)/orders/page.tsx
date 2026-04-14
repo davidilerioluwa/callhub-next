@@ -1,49 +1,90 @@
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
 import dbConnect from "@/app/lib/dbConnect";
 import Order, { iOrder } from "@/app/lib/models/Orders";
 import OrderRow from "./components/OrderRow";
-// import OrderRow from "./OrderRow";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function AdminOrdersPage() {
   await dbConnect();
+
   // Fetch orders, sorted by most recent
   const orders: iOrder[] = await Order.find({}).sort({ createdAt: -1 }).lean();
-  console.log(orders);
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen pt-24">
+    <div className="p-4 md:p-8 bg-gray-100 min-h-screen pt-20 md:pt-24">
       <div className="max-w-7xl mx-auto">
-        <header className="mb-8">
-          <h1 className="text-2xl font-bold text-gray-800">Order Management</h1>
-          <p className="text-gray-600">
-            Monitor and update customer deliveries
-          </p>
+        {/* Header Section */}
+        <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 px-2 md:px-0">
+          <div>
+            <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">
+              Order Management
+            </h1>
+            <p className="text-sm md:text-base text-gray-500 mt-1">
+              Monitor customer deliveries and update fulfillment status.
+            </p>
+          </div>
+
+          <div className="hidden md:flex items-center gap-2 bg-black border border-gray-100 px-4 py-2 rounded-xl shadow-sm">
+            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+            <span className="text-sm font-bold text-gray-200">
+              {orders.length} Total Orders
+            </span>
+          </div>
         </header>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mt-4">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-200 text-xs uppercase tracking-wider text-gray-500">
-                  <th className="px-6 py-4 font-semibold">Order Details</th>
-                  <th className="px-6 py-4 font-semibold">Customer</th>
-                  <th className="px-6 py-4 font-semibold">Total</th>
-                  <th className="px-6 py-4 font-semibold">Payment</th>
-                  <th className="px-6 py-4 font-semibold">Delivery Status</th>
-                  <th className="px-6 py-4 font-semibold text-right">Date</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {orders.map((order) => (
-                  <OrderRow
-                    key={order.orderId}
-                    order={JSON.parse(JSON.stringify(order))}
-                  />
-                ))}
-              </tbody>
-            </table>
+        {/* Main Table Container */}
+        <div className="w-full md:bg-black md:rounded-2xl md:border md:border-gray-100 md:shadow-sm md:overflow-hidden">
+          {/* Unified Desktop Header: Uses col-span to match OrderRow exactly */}
+          <div className="hidden md:grid md:grid-cols-12  border-b border-gray-100 px-6 py-4">
+            <span className="col-span-2 text-[11px] font-bold uppercase tracking-[0.1em] text-gray-200">
+              Order Details
+            </span>
+            <span className="col-span-3 text-[11px] font-bold uppercase tracking-[0.1em] text-gray-200">
+              Customer
+            </span>
+            <span className="col-span-2 text-[11px] font-bold uppercase tracking-[0.1em] text-gray-200">
+              Total
+            </span>
+            <span className="col-span-2 text-[11px] font-bold uppercase tracking-[0.1em] text-gray-200">
+              Payment
+            </span>
+            <span className="col-span-2 text-[11px] font-bold uppercase tracking-[0.1em] text-gray-200">
+              Delivery Status
+            </span>
+            <span className="col-span-1 text-[11px] font-bold uppercase tracking-[0.1em] text-gray-200 text-right">
+              Date
+            </span>
           </div>
+
+          {/* List Section */}
+          <div className="flex flex-col">
+            {orders.length > 0 ? (
+              orders.map((order) => (
+                <OrderRow
+                  key={order.orderId}
+                  // Ensure data is plain object for Client Component
+                  order={JSON.parse(JSON.stringify(order))}
+                />
+              ))
+            ) : (
+              <div className="py-20 text-center bg-white rounded-2xl md:rounded-none">
+                <div className="bg-gray-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <span className="text-xl">📦</span>
+                </div>
+                <p className="text-gray-500 font-medium">
+                  No orders found yet.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile-only Footer Stats */}
+        <div className="mt-6 md:hidden px-2">
+          <p className="text-[10px] text-center font-bold uppercase tracking-widest text-gray-200">
+            End of List • {orders.length} Orders
+          </p>
         </div>
       </div>
     </div>
