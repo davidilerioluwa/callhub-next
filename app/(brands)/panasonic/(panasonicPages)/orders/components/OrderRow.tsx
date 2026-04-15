@@ -4,6 +4,7 @@ import { iOrder } from "@/app/lib/models/Orders";
 import { useState } from "react";
 import { updateDeliveryStatus } from "../actions/updateDeliveryStatus";
 import { Loader2, User, CreditCard } from "lucide-react";
+import Link from "next/link";
 
 export default function OrderRow({ order }: { order: iOrder }) {
   const [loading, setLoading] = useState(false);
@@ -40,10 +41,13 @@ export default function OrderRow({ order }: { order: iOrder }) {
           </span>
           <button className="flex items-center gap-2 px-3 py-1.5 border w-fit hover:bg-blue-100 text-gray-200 rounded-lg transition-colors group">
             {/* Item Count */}
-            <span className="text-xs font-bold">
-              View {order.items.length}{" "}
-              {order.items.length === 1 ? "Item" : "Items"}
-            </span>
+            <Link
+              href={`/panasonic/orders/${order.orderId}`}
+              className="text-xs font-bold"
+            >
+              View Details {"(" + order.items.length}{" "}
+              {order.items.length === 1 ? "Item)" : "Items)"}
+            </Link>
           </button>
         </div>
         {/* Mobile Date Only */}
