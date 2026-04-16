@@ -9,6 +9,7 @@ export interface IUser extends Document {
   region?: string;
   guestId?: string;
   userId?: string;
+  accountRole?: string;
 }
 
 const userSchema: Schema = new mongoose.Schema({
@@ -43,6 +44,11 @@ const userSchema: Schema = new mongoose.Schema({
   region: {
     type: String,
     required: false,
+  },
+  accountRole: {
+    type: String,
+    enum: ["user", "admin", "superAdmin"],
+    required: true,
   },
 });
 const User = mongoose.models.User || mongoose.model<IUser>("User", userSchema);

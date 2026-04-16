@@ -70,7 +70,6 @@ export async function GET(req: Request) {
     }
 
     const user = await User.findOne({ guestId });
-    console.log(user);
 
     return NextResponse.json(user, { status: 200 });
   } catch (error) {

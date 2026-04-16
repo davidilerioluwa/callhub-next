@@ -5,6 +5,7 @@ import Order from "@/app/lib/models/Orders";
 import { OrderSchema } from "./validations";
 import Cart from "@/app/lib/models/Cart";
 import Product from "@/app/lib/models/Product";
+import User from "@/app/lib/models/User";
 
 export async function POST(req: Request) {
   try {
@@ -110,11 +111,24 @@ export async function GET(req: Request) {
   try {
     await dbConnect();
     const { searchParams } = new URL(req.url);
+
     const userId = searchParams.get("userId");
     const guestId = searchParams.get("guestId");
-
+    if (!userId && !guestId) {
+      console.error("GET_ORDERS_ERROR: Missing userId or guestId");
+      return NextResponse.json(
+        { error: "something went wrong" },
+        { status: 400 },
+      );
+    }
     const query = userId ? { userId } : guestId ? { guestId } : {};
-    const orders = await Order.find(query).sort({ createdAt: -1 });
+    const user = await User.findOne(query);
+    let orders;
+    if (user.accountRole === "superAdmin") {
+      orders = await Order.find().sort({ createdAt: -1 });
+    } else {
+      orders = await Order.find(query).sort({ createdAt: -1 });
+    }
 
     return NextResponse.json(orders, { status: 200 });
   } catch (error) {
