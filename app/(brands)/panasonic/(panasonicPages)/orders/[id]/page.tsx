@@ -1,5 +1,4 @@
-import dbConnect from "@/app/lib/dbConnect";
-import Order from "@/app/lib/models/Orders";
+"use client";
 import { notFound } from "next/navigation";
 import {
   Package,
@@ -8,30 +7,74 @@ import {
   CreditCard,
   Calendar,
   ArrowLeft,
+  Loader2,
 } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
+import { useEffect, useState } from "react";
+import { iOrder } from "@/app/lib/models/Orders";
+import { fetchUserDetails } from "@/app/lib/utils/fetchUserDetails";
 
-// 1. Update the type definition to reflect that params is a Promise
 type Props = {
   params: Promise<{ id: string }>;
 };
 
-export default async function OrderDetailsPage({ params }: Props) {
-  // 2. Await the params before using them
-  const { id } = await params;
+export default function OrderDetailsPage({ params }: Props) {
+  const [order, setOrder] = useState<iOrder | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
+  console.log(order);
 
-  await dbConnect();
+  useEffect(() => {
+    const guestId = localStorage.getItem("guestId");
+    const userId = localStorage.getItem("userId");
+    fetchUserDetails({ userId, guestId }).then((user) => {
+      if (user?.role === "admin") {
+        setIsAdmin(true);
+      }
+    });
+    const fetchOrders = async () => {
+      const { id } = await params;
 
-  // 3. Use the unwrapped id for the database query
-  const order = await Order.findOne({ orderId: id }).lean();
+      const identifier = userId
+        ? `userId=${userId}`
+        : guestId
+          ? `guestId=${guestId}`
+          : "";
 
+      if (!identifier) return;
+
+      try {
+        // Use & to separate the existing identifier from the new orderId
+        const res = await fetch(`/api/orders?${identifier}&orderId=${id}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data) {
+            console.log(data);
+
+            setOrder(data);
+          }
+          setLoading(false);
+        }
+      } catch (err) {
+        setLoading(false);
+        console.error("Something went wrong", err);
+      }
+    };
+    fetchOrders();
+  }, []);
+
+  if (loading)
+    return (
+      <div className="w-full h-dvh flex justify-center items-center">
+        <Loader2 className="animate-spin" />
+      </div>
+    );
   if (!order) {
     notFound();
   }
 
   return (
-    <div className="min-h-screen bg-[#fcfcfc] pt-24 pb-12 px-4 md:px-8">
+    <div className="min-h-screen bg-gray-100 pt-24 pb-24 px-4 md:px-8">
       <div className="max-w-5xl mx-auto">
         {/* Navigation */}
         <Link
@@ -45,7 +88,7 @@ export default async function OrderDetailsPage({ params }: Props) {
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900">
+            <h1 className="text-xl md:text-3xl font-extrabold text-gray-900">
               Order #{order.orderId}
             </h1>
             <p className="text-gray-500 flex items-center gap-2 mt-1">
@@ -61,8 +104,8 @@ export default async function OrderDetailsPage({ params }: Props) {
             <span
               className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest ring-1 ring-inset ${
                 order.paymentStatus === "paid"
-                  ? "bg-green-50 text-green-700 ring-green-600/20"
-                  : "bg-yellow-50 text-yellow-700 ring-yellow-600/20"
+                  ? "bg-green-600 text-white ring-green-600/20"
+                  : "bg-yellow-7000 text-yellow-50 ring-yellow-600/20"
               }`}
             >
               Payment: {order.paymentStatus}
@@ -132,7 +175,7 @@ export default async function OrderDetailsPage({ params }: Props) {
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
               <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
                 <User className="w-4 h-4 text-blue-600" />
-                Customer
+                {isAdmin ? "Customer Details" : "Your Details"}
               </h3>
               <div className="space-y-3">
                 <div>
@@ -176,7 +219,9 @@ export default async function OrderDetailsPage({ params }: Props) {
             </div>
 
             {/* Payment Details */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+            <div
+              className={`bg-white rounded-2xl border border-gray-100 shadow-sm p-6  ${isAdmin ? "" : "hidden"}`}
+            >
               <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-blue-600" />
                 Payment Reference

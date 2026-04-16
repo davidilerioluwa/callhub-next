@@ -2,8 +2,8 @@ export const fetchUserDetails = async ({
   userId,
   guestId,
 }: {
-  userId?: string;
-  guestId?: string;
+  userId?: string | null;
+  guestId?: string | null;
 }) => {
   const identifier = userId
     ? `userId=${userId}`

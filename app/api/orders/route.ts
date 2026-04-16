@@ -114,24 +114,54 @@ export async function GET(req: Request) {
 
     const userId = searchParams.get("userId");
     const guestId = searchParams.get("guestId");
+    const orderId = searchParams.get("orderId"); // New param
+
     if (!userId && !guestId) {
-      console.error("GET_ORDERS_ERROR: Missing userId or guestId");
       return NextResponse.json(
-        { error: "something went wrong" },
+        { error: "User identification required" },
         { status: 400 },
       );
     }
-    const query = userId ? { userId } : guestId ? { guestId } : {};
-    const user = await User.findOne(query);
-    let orders;
-    if (user.accountRole === "superAdmin") {
-      orders = await Order.find().sort({ createdAt: -1 });
-    } else {
-      orders = await Order.find(query).sort({ createdAt: -1 });
+
+    // 1. Identify the user and their role
+    const userQuery = userId ? { userId } : { guestId };
+    const user = await User.findOne(userQuery).lean();
+
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
+
+    // 2. Determine the Order Query based on Role
+    // If SuperAdmin, we don't force the userId filter.
+    // If regular user, we MUST include their ID in the filter for security.
+    const isAdmin = user.accountRole === "superAdmin";
+
+    // Security filter: regular users can only see their own stuff
+    const securityFilter = isAdmin ? {} : userQuery;
+
+    // 3. Logic: Single Order vs. List
+    if (orderId) {
+      // Find one specific order, but ensure it belongs to the user if they aren't admin
+      const singleOrder = await Order.findOne({
+        orderId: orderId,
+        ...securityFilter,
+      }).lean();
+
+      if (!singleOrder) {
+        return NextResponse.json({ error: "Order not found" }, { status: 404 });
+      }
+
+      return NextResponse.json(singleOrder, { status: 200 });
+    }
+
+    // 4. Default: Return all applicable orders
+    const orders = await Order.find(securityFilter)
+      .sort({ createdAt: -1 })
+      .lean();
 
     return NextResponse.json(orders, { status: 200 });
   } catch (error) {
+    console.error("GET_ORDERS_ERROR:", error);
     return NextResponse.json(
       { message: "Error fetching orders" },
       { status: 500 },
