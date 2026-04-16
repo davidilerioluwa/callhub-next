@@ -119,7 +119,7 @@ export default function OrderDetailsPage({ params }: Props) {
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               <div className="px-6 py-4 border-b border-gray-50 bg-gray-50/50">
                 <h2 className="font-bold text-gray-900 flex items-center gap-2">
-                  <Package className="w-4 h-4 text-blue-600" />
+                  <Package className="w-4 h-4" />
                   Order Items ({order.items.length})
                 </h2>
               </div>
@@ -172,35 +172,29 @@ export default function OrderDetailsPage({ params }: Props) {
           {/* Right Column: Customer & Shipping Details */}
           <div className="space-y-6">
             {/* Customer Card */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-              <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <User className="w-4 h-4 text-blue-600" />
+            <div className="bg-black text-white rounded-2xl border border-gray-100 shadow-sm p-6">
+              <h3 className="font-bold  mb-4 flex items-center gap-2">
+                <User className="w-4 h-4 " />
                 {isAdmin ? "Customer Details" : "Your Details"}
               </h3>
               <div className="space-y-3">
                 <div>
-                  <p className="text-xs text-gray-400 uppercase font-bold tracking-tighter">
+                  <p className="text-xs  uppercase font-bold tracking-tighter text-gray-200">
                     Full Name
                   </p>
-                  <p className="text-sm font-semibold text-gray-900">
-                    {order.fullname}
-                  </p>
+                  <p className=" font-semibold ">{order.fullname}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400 uppercase font-bold tracking-tighter">
+                  <p className="text-xs  uppercase font-bold tracking-tighter">
                     Email
                   </p>
-                  <p className="text-sm font-semibold text-gray-900">
-                    {order.email}
-                  </p>
+                  <p className="font-semibold ">{order.email}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400 uppercase font-bold tracking-tighter">
+                  <p className="text-xs  uppercase font-bold tracking-tighter">
                     Phone
                   </p>
-                  <p className="text-sm font-semibold text-gray-900">
-                    {order.phoneNumber}
-                  </p>
+                  <p className=" font-semibold ">{order.phoneNumber}</p>
                 </div>
               </div>
             </div>
@@ -208,13 +202,15 @@ export default function OrderDetailsPage({ params }: Props) {
             {/* Shipping Card */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
               <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-blue-600" />
+                <MapPin className="w-4 h-4 " />
                 Shipping Address
               </h3>
               <p className="text-sm text-gray-600 leading-relaxed">
                 {order.address}
                 <br />
-                <span className="font-bold text-gray-900">{order.region}</span>
+                <span className="font-bold text-gray-900 capitalize">
+                  {order.region}
+                </span>
               </p>
             </div>
 
@@ -223,7 +219,7 @@ export default function OrderDetailsPage({ params }: Props) {
               className={`bg-white rounded-2xl border border-gray-100 shadow-sm p-6  ${isAdmin ? "" : "hidden"}`}
             >
               <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-blue-600" />
+                <CreditCard className="w-4 h-4 font-bold" />
                 Payment Reference
               </h3>
               <code className="text-[10px] bg-gray-100 p-2 block rounded break-all font-mono text-gray-600">

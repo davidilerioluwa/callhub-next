@@ -1,5 +1,5 @@
-import { iCart } from "@/app/lib/models/Cart"; // Types are usually okay, but if it's the Mongoose Model, use a plain Interface instead
-import { sub } from "framer-motion/client";
+import { iCart } from "@/app/lib/models/Cart";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 // Use a plain interface for User details to avoid Mongoose dependencies
@@ -60,11 +60,9 @@ export const onPaymentSuccess = async ({
 
     if (!response.ok) throw new Error(data.message || "Failed to save order");
 
-    toast.success("Order successful!", {
-      description: `Order ID: ${data.orderId}`,
-    });
+    toast.success("Your order has been placed successfully!");
 
-    return data;
+    return { orderId: data.orderId, successful: true };
   } catch (error: any) {
     console.error("PAYMENT_SUCCESS_HANDLER_ERROR:", error);
     toast.error("We couldn't save your order details.", {

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { onPaymentSuccess } from "../utils/onPaymentSuccess";
 import { IUser } from "@/app/lib/models/User";
 import { iCart } from "@/app/lib/models/Cart";
+import { useRouter } from "next/navigation";
 
 // Dynamically import Paystack to prevent SSR issues
 const PaystackButton = dynamic(
@@ -37,6 +38,7 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   items,
   fetchUserDetails,
 }) => {
+  const router = useRouter();
   // 1. Loading State (When quantity is being recalculated or checkout is processing)
   const isLoading =
     updatingQuantity || (updatingCheckout && !isMissingShippingDetails);
@@ -78,6 +80,8 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({
           fetchUserDetails,
           items,
           subTotal,
+        }).then((res) => {
+          res?.successful && router.push(`/panasonic/orders/${res.orderId}`);
         });
       }}
       onClose={onClose}
