@@ -21,12 +21,14 @@ export const onPaymentSuccess = async ({
   fetchUserDetails,
   items,
   subTotal,
+  deliveryPrice,
 }: {
   reference: string;
   status: string;
   fetchUserDetails: () => Promise<UserDetails>;
   items: iCart[];
   subTotal?: number;
+  deliveryPrice?: number;
 }) => {
   try {
     // 1. Fetch user info (from your localStorage-based function)
@@ -48,6 +50,7 @@ export const onPaymentSuccess = async ({
       ...(userDetails.userId && { userId: userDetails.userId }),
       ...(userDetails.guestId && { guestId: userDetails.guestId }),
       subTotal: subTotal,
+      deliveryPrice: deliveryPrice,
     };
 
     const response = await fetch("/api/orders", {

@@ -12,7 +12,7 @@ import {
 import { toast } from "sonner";
 import { IUser } from "@/app/lib/models/User";
 
-const regions = [
+export const regions = [
   { id: "agege", label: "Agege", price: 25000 },
   { id: "ajeromi-ifelodun", label: "Ajeromi-Ifelodun", price: 25000 },
   { id: "alimosho", label: "Alimosho", price: 25000 },

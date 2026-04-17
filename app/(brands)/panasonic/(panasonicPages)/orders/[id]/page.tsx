@@ -54,8 +54,12 @@ export default function OrderDetailsPage({ params }: Props) {
       try {
         // Use & to separate the existing identifier from the new orderId
         const res = await fetch(`/api/orders?${identifier}&orderId=${id}`);
+        if (res.status === 404) {
+          notFound();
+        }
         if (res.ok) {
           const data = await res.json();
+
           if (data) {
             console.log(data);
 
@@ -67,6 +71,7 @@ export default function OrderDetailsPage({ params }: Props) {
       } catch (err) {
         setLoading(false);
         console.error("Something went wrong", err);
+        notFound();
       }
     };
     fetchOrders();
@@ -203,11 +208,23 @@ export default function OrderDetailsPage({ params }: Props) {
                   </div>
                 ))}
               </div>
-              <div className="p-6 bg-gray-50/30 border-t border-gray-100">
+              <div className="px-6 pb-4 pt-4 bg-gray-50/30 border-t border-gray-100">
                 <div className="flex justify-between items-center">
                   <span className="text-gray-500 font-medium">Subtotal</span>
-                  <span className="text-xl font-black text-gray-900">
+                  <span className=" font-semibold">
                     ₦{order.subTotal.toLocaleString()}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-500 font-medium">Delivery</span>
+                  <span className="font-semibold text-gray-900">
+                    ₦{order.deliveryPrice.toLocaleString()}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center border-t border-gray-100 mt-4">
+                  <span className="text-black font-bold ">Total</span>
+                  <span className="text-xl font-black text-gray-900">
+                    ₦{(order.subTotal + order.deliveryPrice).toLocaleString()}
                   </span>
                 </div>
               </div>
@@ -245,17 +262,15 @@ export default function OrderDetailsPage({ params }: Props) {
             </div>
 
             {/* Shipping Card */}
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
-              <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <div className="text-white bg-black rounded-2xl border border-gray-100 shadow-sm p-6">
+              <h3 className="font-bold mb-4 flex items-center gap-2">
                 <MapPin className="w-4 h-4 " />
                 Shipping Address
               </h3>
-              <p className="text-sm text-gray-600 leading-relaxed">
+              <p className="text-sm leading-relaxed">
                 {order.address}
                 <br />
-                <span className="font-bold text-gray-900 capitalize">
-                  {order.region}
-                </span>
+                <span className="font-bold capitalize">{order.region}</span>
               </p>
             </div>
 

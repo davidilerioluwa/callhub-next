@@ -16,6 +16,7 @@ export interface iOrder extends Document {
   phoneNumber: string;
   address: string;
   region: string;
+  deliveryPrice: number; // Optional, can be calculated based on region
   subTotal: number;
   paymentStatus: "pending" | "paid" | "failed";
   paymentReference: string;
@@ -66,6 +67,10 @@ const orderSchema: Schema = new mongoose.Schema(
     },
     address: {
       type: String,
+      required: true,
+    },
+    deliveryPrice: {
+      type: Number,
       required: true,
     },
     region: {

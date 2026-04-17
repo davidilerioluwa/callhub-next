@@ -5,6 +5,7 @@ import CheckoutButton from "./CheckoutButton"; // Adjust path
 import { onPaymentSuccess } from "../utils/onPaymentSuccess";
 import { iCart } from "@/app/lib/models/Cart";
 import { IUser } from "@/app/lib/models/User";
+import { regions } from "../../../panasonicComponents/ShippingDetails";
 
 interface OrderSummaryProps {
   subTotal: number;
@@ -19,6 +20,7 @@ interface OrderSummaryProps {
   fetchUserDetails: () => Promise<IUser>;
   setShowShippingDetails: (show: boolean) => void;
   onClose: () => void;
+  region: string;
 }
 
 const OrderSummary: React.FC<OrderSummaryProps> = ({
@@ -32,6 +34,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
   setShowShippingDetails,
   onClose,
   items,
+  region,
 }) => {
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-6">
@@ -50,8 +53,11 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
         </div>
 
         {/* Shipping Toggle */}
+
         <div className="flex justify-between text-gray-600">
-          <span>Shipping</span>
+          <span>Shipping</span>₦{regions.find((r) => r.id === region)?.price}
+        </div>
+        <div className="flex justify-end">
           <button
             type="button"
             className="flex items-center font-medium"
@@ -75,7 +81,11 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
         <div className="flex justify-between items-center pt-4 border-t mt-2">
           <span className="text-lg font-bold">Total</span>
           <span className="text-xl font-black">
-            ₦{subTotal.toLocaleString()}
+            ₦
+            {(
+              subTotal +
+              Number(regions.find((r) => r.id === region)?.price || 0)
+            ).toLocaleString()}
           </span>
         </div>
       </div>
@@ -83,6 +93,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
       {/* Checkout Action */}
       <CheckoutButton
         subTotal={subTotal}
+        deliveryPrice={Number(regions.find((r) => r.id === region)?.price || 0)}
         fetchUserDetails={fetchUserDetails}
         email={email}
         items={items}

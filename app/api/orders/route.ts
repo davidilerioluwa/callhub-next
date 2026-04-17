@@ -6,6 +6,7 @@ import { OrderSchema } from "./validations";
 import Cart from "@/app/lib/models/Cart";
 import Product from "@/app/lib/models/Product";
 import User from "@/app/lib/models/User";
+import { delimiter } from "path";
 
 export async function POST(req: Request) {
   try {
@@ -72,8 +73,6 @@ export async function POST(req: Request) {
     const timestamp = Date.now();
     const randomSuffix = crypto.randomBytes(2).toString("hex").toUpperCase();
     const generatedOrderId = `ORD-${timestamp}-${randomSuffix}`;
-    // 4. Save to Database
-    // delete cart for the user
     await Cart.deleteMany(query);
     const newOrder = await Order.create({
       ...data,

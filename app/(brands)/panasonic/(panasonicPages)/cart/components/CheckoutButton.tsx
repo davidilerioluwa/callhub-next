@@ -25,6 +25,7 @@ interface CheckoutButtonProps {
   onClose: () => void;
   items: iCart[];
   fetchUserDetails: () => Promise<IUser>;
+  deliveryPrice: number;
 }
 
 const CheckoutButton: React.FC<CheckoutButtonProps> = ({
@@ -37,7 +38,9 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   onClose,
   items,
   fetchUserDetails,
+  deliveryPrice,
 }) => {
+  const totalAmount = subTotal + deliveryPrice;
   const router = useRouter();
   // 1. Loading State (When quantity is being recalculated or checkout is processing)
   const isLoading =
@@ -69,7 +72,7 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   // 3. Ready to Pay State (Everything is valid)
   return (
     <PaystackButton
-      amount={subTotal * 100} // Paystack expects amount in Kobo
+      amount={totalAmount * 100} // Paystack expects amount in Kobo
       publicKey={(process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY as string) || ""}
       email={email || "customer@example.com"}
       text="Proceed to Checkout"
@@ -80,6 +83,7 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({
           fetchUserDetails,
           items,
           subTotal,
+          deliveryPrice,
         }).then((res) => {
           res?.successful && router.push(`/panasonic/orders/${res.orderId}`);
         });

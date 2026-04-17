@@ -21,6 +21,7 @@ import OrderSummary from "./components/Checkout";
 const Page = () => {
   const {
     email,
+    selectedRegion,
     cartItems,
     setCartItems,
     subTotal,
@@ -148,7 +149,7 @@ const Page = () => {
           fetchUserDetails={fetchUserDetails}
           email={email}
           items={cartItems}
-          // fullname={full}
+          region={selectedRegion}
           isMissingShippingDetails={isMissingShippingDetails}
           updatingQuantity={updatingQuantity}
           updatingCheckout={updatingCheckout}
