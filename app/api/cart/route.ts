@@ -145,3 +145,70 @@ export async function PATCH(req: NextRequest) {
     );
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    await dbConnect();
+    const { searchParams } = new URL(req.url);
+
+    const userId = searchParams.get("userId");
+    const guestId = searchParams.get("guestId");
+    const _id = searchParams.get("cartId"); // Target document ID
+
+    if (!userId && !guestId) {
+      return NextResponse.json(
+        { error: "User identification required" },
+        { status: 400 },
+      );
+    }
+
+    if (!_id) {
+      return NextResponse.json(
+        { error: "Document _id is required" },
+        { status: 400 },
+      );
+    }
+
+    // 1. Identify the user and their role
+    const userQuery = userId ? { userId } : { guestId };
+    const user = await Cart.findOne(userQuery).lean();
+
+    if (!user) {
+      console.error({ error: "User not found" });
+      return NextResponse.json(
+        { error: "something went wrong" },
+        { status: 404 },
+      );
+    }
+
+    // 2. Determine the query based on Role
+    const isAdmin = user.accountRole === "superAdmin";
+
+    // Security filter: regular users can only delete their own data
+    const securityFilter = isAdmin ? {} : userQuery;
+
+    const deletedItem = await Cart.findOneAndDelete({
+      _id,
+      ...securityFilter,
+    });
+
+    if (!deletedItem) {
+      console.error({ error: "Item not found or unauthorized to delete" });
+      return NextResponse.json(
+        { error: "Item not found or unauthorized" },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json(
+      { message: "Item deleted successfully" },
+      { status: 200 },
+    );
+  } catch (error) {
+    console.error("DELETE_CART_ITEM_ERROR:", error);
+    return NextResponse.json(
+      { message: "Error deleting item" },
+      { status: 500 },
+    );
+  }
+}

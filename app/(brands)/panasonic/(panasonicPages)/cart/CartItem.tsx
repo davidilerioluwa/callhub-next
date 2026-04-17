@@ -2,7 +2,7 @@
 import { iCart } from "@/app/lib/models/Cart";
 import { iProduct } from "@/app/lib/models/Product";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { Loader2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 
 const CartItem = ({
@@ -24,6 +24,7 @@ const CartItem = ({
 }) => {
   const [product, setProduct] = useState<iProduct | null>(null);
   const [quantity, setQuantity] = useState(Number(item?.quantity));
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -90,6 +91,35 @@ const CartItem = ({
     );
   }, [quantity, product]);
 
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    setUpdatingCheckout(true);
+    try {
+      const params = new URLSearchParams();
+      params.append("cartId", String(item._id));
+      if (item.guestId) params.append("guestId", String(item.guestId));
+      if (item.userId) params.append("userId", String(item.userId));
+
+      const response = await fetch(`/api/cart?${params.toString()}`, {
+        method: "DELETE",
+      });
+
+      if (response.ok) {
+        // Remove from local state
+        setCartItems((prev) => prev.filter((_, i) => i !== itemIndex));
+        // Clear its total contribution
+        updateTotals(0, String(item.productId));
+      } else {
+        console.error("Failed to delete item");
+      }
+    } catch (error) {
+      console.error("Error deleting item:", error);
+    } finally {
+      setIsDeleting(false);
+      setUpdatingCheckout(false);
+    }
+  };
+
   return (
     <TableRow className="bg-white border border-gray-100 rounded-lg group">
       <TableCell className="py-6 md:py-4">
@@ -124,7 +154,7 @@ const CartItem = ({
                   type="number"
                   value={quantity}
                   onChange={(e) => setQuantity(Number(e.target.value) || 1)}
-                  className="w-10 text-center bg-transparent font-semibold focus:outline-none"
+                  className="w-10 text-center bg-transparent font-semibold focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
               )}
               <button
@@ -158,7 +188,7 @@ const CartItem = ({
               type="number"
               value={quantity}
               onChange={(e) => setQuantity(Number(e.target.value) || 1)}
-              className="w-10 text-center bg-transparent font-semibold focus:outline-none"
+              className="w-10 text-center bg-transparent font-semibold focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
             />
           )}
           <button
@@ -172,7 +202,7 @@ const CartItem = ({
       </TableCell>
 
       <TableCell className="text-right">
-        <div className="flex flex-col items-end gap-1">
+        <div className="flex flex-col items-end gap-2">
           <span className="text-[10px] font-bold uppercase text-gray-400 md:hidden">
             Subtotal
           </span>
@@ -180,6 +210,19 @@ const CartItem = ({
             ₦
             {(Number(product?.dealerPrice) * Number(quantity)).toLocaleString()}
           </span>
+          <button
+            onClick={handleDelete}
+            disabled={isDeleting || updatingQuantity}
+            className="text-red-500 hover:text-red-700 text-sm flex items-center gap-1 mt-1 transition-colors disabled:opacity-50"
+            title="Remove item"
+          >
+            {isDeleting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Trash2 className="w-4 h-4" />
+            )}
+            <span className="hidden md:inline">Remove</span>
+          </button>
         </div>
       </TableCell>
     </TableRow>

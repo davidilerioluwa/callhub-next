@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { iOrder } from "@/app/lib/models/Orders";
 import { fetchUserDetails } from "@/app/lib/utils/fetchUserDetails";
+import { updateDeliveryStatus } from "../actions/updateDeliveryStatus";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -22,8 +23,15 @@ export default function OrderDetailsPage({ params }: Props) {
   const [order, setOrder] = useState<iOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
-  console.log(order);
-
+  const [currentStatus, setCurrentStatus] = useState(
+    order?.deliveryStatus as string,
+  );
+  const statusColors: Record<string, string> = {
+    processing: "bg-blue-700 text-blue-50 ring-blue-600/20",
+    shipped: "bg-purple-700 text-purple-50 ring-purple-600/20",
+    delivered: "bg-green-700 text-green-50 ring-green-600/20",
+    cancelled: "bg-red-700 text-red-50 ring-red-600/20",
+  };
   useEffect(() => {
     const guestId = localStorage.getItem("guestId");
     const userId = localStorage.getItem("userId");
@@ -52,6 +60,7 @@ export default function OrderDetailsPage({ params }: Props) {
             console.log(data);
 
             setOrder(data);
+            setCurrentStatus(data.deliveryStatus);
           }
           setLoading(false);
         }
@@ -62,6 +71,18 @@ export default function OrderDetailsPage({ params }: Props) {
     };
     fetchOrders();
   }, []);
+
+  const handleStatusChange = async (newStatus: string) => {
+    setLoading(true);
+    try {
+      await updateDeliveryStatus(order?.orderId as string, newStatus);
+      setCurrentStatus(newStatus);
+    } catch (error) {
+      console.error("Update failed", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (loading)
     return (
@@ -102,7 +123,7 @@ export default function OrderDetailsPage({ params }: Props) {
 
           <div className="flex gap-3">
             <span
-              className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest ring-1 ring-inset ${
+              className={`px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest ring-1 ring-inset ${
                 order.paymentStatus === "paid"
                   ? "bg-green-600 text-white ring-green-600/20"
                   : "bg-yellow-7000 text-yellow-50 ring-yellow-600/20"
@@ -110,6 +131,30 @@ export default function OrderDetailsPage({ params }: Props) {
             >
               Payment: {order.paymentStatus}
             </span>
+            {isAdmin ? (
+              <div className="relative flex items-center gap-2">
+                <select
+                  value={currentStatus}
+                  disabled={loading}
+                  onChange={(e) => handleStatusChange(e.target.value)}
+                  className={`text-[11px] font-bold uppercase tracking-wider px-3 py-2 rounded-lg border-none ring-1 ring-inset outline-none cursor-pointer transition-all ${statusColors[currentStatus]}`}
+                >
+                  <option value="processing">Processing</option>
+                  <option value="shipped">Shipped</option>
+                  <option value="delivered">Delivered</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+                {loading && (
+                  <Loader2 className="w-3 h-3 animate-spin text-gray-500" />
+                )}
+              </div>
+            ) : (
+              <div
+                className={`text-[11px] font-bold uppercase tracking-wider px-3 py-2 rounded-lg border-none ring-1 ring-inset outline-none cursor-pointer transition-all ${statusColors[order.deliveryStatus]}`}
+              >
+                {order.deliveryStatus}
+              </div>
+            )}
           </div>
         </div>
 
