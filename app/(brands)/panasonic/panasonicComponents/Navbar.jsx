@@ -44,18 +44,18 @@ const Navbar = () => {
           </div>
           <Link href={"/panasonic"}>Panasonic</Link>
         </div>
-        <div className="hidden md:flex gap-6">
+        {/* <div className="hidden md:flex gap-6">
           <div className="flex gap-2 items-center">
             <span>PRODUCTS</span> <span className="text-2xl ">+</span>
           </div>
           <div className="flex gap-2 items-center">
             <span>CHOOSE US</span>
           </div>
-          {/* <div className='flex gap-2 items-center'><span>RESOURCES</span> <span className='text-2xl text-[#66E8FA]'>+</span></div> */}
+          <div className='flex gap-2 items-center'><span>RESOURCES</span> <span className='text-2xl text-[#66E8FA]'>+</span></div>
           <div className="flex gap-2 items-center">
             <span>SERVICES</span>{" "}
           </div>
-        </div>
+        </div> */}
         <div className="flex gap-8 items-center">
           <Link
             href={"/panasonic/cart"}

@@ -7,7 +7,7 @@ export const syncGuestToDb = async (guestId: string) => {
 
   const existingUser = await User.findOne({ guestId });
   if (!existingUser) {
-    const newUser = new User({ guestId });
+    const newUser = new User({ guestId, accountRole: "user" });
     await newUser.save();
     return { success: true, message: "Guest created" };
   }

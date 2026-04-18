@@ -70,7 +70,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
               </>
             ) : (
               <>
-                <span className="text-blue-600">View Details</span>
+                <span className="text-blue-600">View Shipping Details</span>
                 <FaAngleRight className="text-blue-600" />
               </>
             )}
