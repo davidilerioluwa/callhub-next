@@ -61,12 +61,12 @@ const Home: React.FC = () => {
       <div className="h-screen flex items-center justify-center relative py-20 w-full">
         <div className="absolute w-full h-full inset-0">
           <img
-            src="panasonic/panasonicBackgroundMobile.png"
+            src="panasonic/panasonicBackgroundMobile.jpeg"
             alt="Panasonic Mobile"
             className="w-full h-full object-cover md:hidden"
           />
           <img
-            src="backgroundPanasonic.png"
+            src="backgroundPanasonic.jpeg"
             alt="Panasonic Desktop"
             className="w-full h-full object-cover hidden md:block"
           />
