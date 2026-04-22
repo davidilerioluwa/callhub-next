@@ -66,7 +66,7 @@ const Home: React.FC = () => {
             className="w-full h-full object-cover md:hidden"
           />
           <img
-            src="backgroundPanasonic.jpeg"
+            src="backgroundPanasonic.png"
             alt="Panasonic Desktop"
             className="w-full h-full object-cover hidden md:block"
           />

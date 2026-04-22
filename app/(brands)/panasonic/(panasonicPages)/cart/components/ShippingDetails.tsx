@@ -41,11 +41,13 @@ export const regions = [
 interface ShippingProps {
   setShowShippingDetails: React.Dispatch<React.SetStateAction<boolean>>;
   fetchUserDetailsInPageTsx: () => Promise<IUser>;
+  deliveryMethod: string;
 }
 
 const ShippingDetails = ({
   setShowShippingDetails,
   fetchUserDetailsInPageTsx,
+  deliveryMethod,
 }: ShippingProps) => {
   // Individual States
   const [fullname, setFullname] = useState("");
@@ -195,7 +197,9 @@ const ShippingDetails = ({
               </div>
 
               {/* Delivery Address */}
-              <div className="space-y-4">
+              <div
+                className={`space-y-4    ${deliveryMethod === "pickup" && "hidden"}  `}
+              >
                 <div className="flex items-center gap-2 text-gray-500">
                   <MapPin size={16} />
                   <span className="text-xs font-bold uppercase tracking-wider">

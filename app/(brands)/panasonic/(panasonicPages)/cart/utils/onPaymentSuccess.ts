@@ -22,6 +22,7 @@ export const onPaymentSuccess = async ({
   items,
   subTotal,
   deliveryPrice,
+  deliveryMethod,
 }: {
   reference: string;
   status: string;
@@ -29,6 +30,7 @@ export const onPaymentSuccess = async ({
   items: iCart[];
   subTotal?: number;
   deliveryPrice?: number;
+  deliveryMethod: string;
 }) => {
   try {
     // 1. Fetch user info (from your localStorage-based function)
@@ -43,7 +45,9 @@ export const onPaymentSuccess = async ({
       phoneNumber: userDetails.phoneNumber,
       address: userDetails.address,
       region: userDetails.region,
-      deliveryStatus: "processing",
+      deliveryStatus:
+        deliveryMethod === "homeDelivery" ? "processing" : "awaiting pickup",
+      deliveryMethod: deliveryMethod,
       createdAt: new Date(),
       updatedAt: new Date(),
       items: await hydrateCartItems(items), // Convert cart items to order items with details

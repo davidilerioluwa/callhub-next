@@ -137,7 +137,7 @@ const CartItem = ({
               </span>
             </div>
 
-            <div className="flex items-center w-fit gap-1 rounded-lg md:hidden scale-90 origin-left">
+            <div className="flex items-center w-fit gap-1 rounded-lg lg:hidden scale-90 origin-left">
               <button
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
                 className="w-8 h-8 flex items-center justify-center bg-black text-white rounded-md active:bg-zinc-800"
@@ -169,7 +169,7 @@ const CartItem = ({
         </div>
       </TableCell>
 
-      <TableCell className="hidden md:table-cell">
+      <TableCell className="hidden lg:table-cell">
         <div className="flex items-center w-fit gap-1 rounded-lg">
           <button
             onClick={() => setQuantity(Math.max(1, quantity - 1))}

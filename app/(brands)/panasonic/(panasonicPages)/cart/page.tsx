@@ -11,12 +11,12 @@ import CartItem from "./CartItem";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { FaAngleRight } from "react-icons/fa";
-import ShippingDetails from "../../panasonicComponents/ShippingDetails";
 import Link from "next/link";
 import CheckoutButton from "./components/CheckoutButton";
 import DiscountCard from "./components/DiscountCard";
 import { useCartForm } from "./hooks/CartHook";
 import OrderSummary from "./components/Checkout";
+import ShippingDetails from "./components/ShippingDetails";
 
 const Page = () => {
   const {
@@ -39,6 +39,8 @@ const Page = () => {
     isMissingShippingDetails,
     fetchUserDetails,
     updateTotals,
+    deliveryMethod,
+    setDeliveryMethod,
   } = useCartForm();
 
   // Sync subtotal with items in cart
@@ -105,14 +107,14 @@ const Page = () => {
     );
 
   return (
-    <div className="bg-gray-100 w-full min-h-screen pt-24 p-4 md:px-10 grid grid-cols-1 md:grid-cols-6 md:gap-8 items-start">
-      <div className="col-span-1 md:col-span-4">
+    <div className="bg-gray-100 w-full min-h-screen pt-24 p-4 md:px-10 flex flex-col lg:grid grid-cols-1 lg:grid-cols-6 md:gap-8 items-start">
+      <div className="col-span-1 md:col-span-4 w-full">
         <h2 className="text-lg lg:text-2xl font-bold mb-6 text-gray-900">
           Shopping Cart
         </h2>
         <div className="overflow-x-auto bg-white border border-gray-200 rounded-xl px-4 md:px-8 md:py-6">
           <Table className="border-separate border-spacing-y-4 w-full">
-            <TableHeader className="hidden md:table-header-group">
+            <TableHeader className="hidden lg:table-header-group">
               <TableRow className="border-none hover:bg-transparent text-lg">
                 <TableHead>Product</TableHead>
                 <TableHead>Quantity</TableHead>
@@ -137,16 +139,20 @@ const Page = () => {
         </div>
       </div>
 
-      <div className="col-span-1 md:col-span-2 flex flex-col gap-6 mb-10 pt-4">
+      <div className="col-span-1 lg:col-span-2 w-full flex flex-col gap-6 mb-10 pt-4">
         {showShippingDetails && (
           <ShippingDetails
+            deliveryMethod={deliveryMethod}
             fetchUserDetailsInPageTsx={fetchUserDetails}
             setShowShippingDetails={setShowShippingDetails}
           />
         )}
         <OrderSummary
+          deliveryMethod={deliveryMethod}
+          setDeliveryMethod={setDeliveryMethod}
           subTotal={subTotal}
           fetchUserDetails={fetchUserDetails}
+          isMissingContactDetails={isMissingShippingDetails}
           email={email}
           items={cartItems}
           region={selectedRegion}

@@ -20,6 +20,8 @@ export const OrderSchema = z.object({
   region: z.string().min(1, "Region is required"),
   subTotal: z.number().nonnegative(),
   deliveryPrice: z.number().nonnegative().optional(),
+  deliveryMethod: z.enum(["homeDelivery", "pickup"]),
+
   paymentReference: z.string().min(1, "Payment reference is required"),
   paymentStatus: z.enum(["pending", "paid", "failed"]).default("pending"),
 

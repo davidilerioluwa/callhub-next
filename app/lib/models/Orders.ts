@@ -73,6 +73,11 @@ const orderSchema: Schema = new mongoose.Schema(
       type: Number,
       required: true,
     },
+    deliveryMethod: {
+      type: String,
+      enum: ["homeDelivery", "pickup"],
+      required: true,
+    },
     region: {
       type: String,
       required: true,
@@ -92,7 +97,14 @@ const orderSchema: Schema = new mongoose.Schema(
     },
     deliveryStatus: {
       type: String,
-      enum: ["processing", "shipped", "delivered", "cancelled"],
+      enum: [
+        "processing",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "awaiting pickup",
+        "picked up",
+      ],
       default: "processing",
     },
   },

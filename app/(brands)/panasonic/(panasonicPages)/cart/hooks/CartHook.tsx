@@ -28,8 +28,11 @@ interface UseCartFormReturn {
   showShippingDetails: boolean;
   setShowShippingDetails: Dispatch<SetStateAction<boolean>>;
   isMissingShippingDetails: boolean;
+  isMissingContactDetails: boolean;
   fetchUserDetails: () => Promise<IUser>;
   updateTotals: (amount: number, productId: string) => void;
+  deliveryMethod: string;
+  setDeliveryMethod: Dispatch<SetStateAction<string>>;
 }
 
 export const useCartForm = (): UseCartFormReturn => {
@@ -47,8 +50,9 @@ export const useCartForm = (): UseCartFormReturn => {
   const [updatingQuantity, setUpdatingQuantity] = useState(false);
   const [updatingCheckout, setUpdatingCheckout] = useState(false);
   const [showShippingDetails, setShowShippingDetails] = useState(false);
-
+  const [deliveryMethod, setDeliveryMethod] = useState("homeDelivery");
   const isMissingShippingDetails = !(fullname && phone && address && email);
+  const isMissingContactDetails = !(fullname && phone && email);
 
   const updateTotals = useCallback((amount: number, productId: string) => {
     setTotals((prevTotals) => {
@@ -119,5 +123,8 @@ export const useCartForm = (): UseCartFormReturn => {
     isMissingShippingDetails,
     fetchUserDetails,
     updateTotals,
+    isMissingContactDetails,
+    deliveryMethod,
+    setDeliveryMethod,
   };
 };
