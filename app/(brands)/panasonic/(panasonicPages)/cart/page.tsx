@@ -37,6 +37,7 @@ const Page = () => {
     showShippingDetails,
     setShowShippingDetails,
     isMissingShippingDetails,
+    isMissingContactDetails,
     fetchUserDetails,
     updateTotals,
     deliveryMethod,
@@ -152,7 +153,7 @@ const Page = () => {
           setDeliveryMethod={setDeliveryMethod}
           subTotal={subTotal}
           fetchUserDetails={fetchUserDetails}
-          isMissingContactDetails={isMissingShippingDetails}
+          isMissingContactDetails={isMissingContactDetails}
           email={email}
           items={cartItems}
           region={selectedRegion}

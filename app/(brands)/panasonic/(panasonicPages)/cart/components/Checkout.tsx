@@ -42,6 +42,8 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
   deliveryMethod,
   setDeliveryMethod,
 }) => {
+  console.log(isMissingContactDetails);
+
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-6 w-full">
       <div className="border-2 rounded-xl p-1.5 flex gap-2 items-center mb-4 w-fit justify-self-center">
@@ -77,8 +79,12 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
         {deliveryMethod === "homeDelivery" ? (
           <>
             <div className="flex justify-between text-gray-600">
-              <span>Shipping</span>₦
-              {regions.find((r) => r.id === region)?.price}
+              <span>Shipping</span>
+              {region ? (
+                <span>₦{regions.find((r) => r.id === region)?.price}</span>
+              ) : (
+                "Incomplete Shipping Details"
+              )}
             </div>
             <div className="flex justify-end">
               <button
@@ -159,6 +165,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
         email={email}
         items={items}
         isMissingShippingDetails={isMissingShippingDetails}
+        isMissingContactDetails={isMissingContactDetails}
         updatingQuantity={updatingQuantity}
         updatingCheckout={updatingCheckout}
         onShowShipping={() => setShowShippingDetails(true)}

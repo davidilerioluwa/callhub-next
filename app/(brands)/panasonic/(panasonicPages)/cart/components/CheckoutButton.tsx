@@ -19,6 +19,7 @@ interface CheckoutButtonProps {
   subTotal: number;
   email: string;
   isMissingShippingDetails: boolean;
+  isMissingContactDetails: boolean;
   updatingQuantity: boolean;
   updatingCheckout: boolean;
   onShowShipping: () => void;
@@ -41,6 +42,7 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   fetchUserDetails,
   deliveryPrice,
   deliveryMethod,
+  isMissingContactDetails,
 }) => {
   const totalAmount = subTotal + deliveryPrice;
   const router = useRouter();
@@ -60,7 +62,10 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   }
 
   // 2. Missing Details State (User needs to fill shipping info first)
-  if (isMissingShippingDetails) {
+  if (
+    (deliveryMethod === "homeDelivery" && isMissingShippingDetails) ||
+    (deliveryMethod === "pickup" && isMissingContactDetails)
+  ) {
     return (
       <button
         onClick={onShowShipping}

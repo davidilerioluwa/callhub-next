@@ -63,6 +63,14 @@ const ShippingDetails = ({
   // 1. GET: Fetch details on mount
   const guestId = localStorage.getItem("guestId");
   const userId = localStorage.getItem("userId");
+  const isMissingShippingDetails = !(
+    fullname &&
+    phone &&
+    address &&
+    email &&
+    selectedRegion
+  );
+  const isMissingContactDetails = !(fullname && phone && email);
   useEffect(() => {
     if (!guestId) return;
 
@@ -236,7 +244,11 @@ const ShippingDetails = ({
         <div className="p-6 bg-gray-50/50 border-t border-gray-100 mt-2">
           <button
             onClick={handleSubmit}
-            disabled={loading || !selectedRegion || !fullname}
+            disabled={
+              loading ||
+              (deliveryMethod === "pickup" && isMissingContactDetails) ||
+              (deliveryMethod === "homeDelivery" && isMissingShippingDetails)
+            }
             className="w-full bg-black text-white py-4 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-zinc-800 transition-all active:scale-[0.98] disabled:bg-gray-300 disabled:cursor-not-allowed"
           >
             {loading ? (

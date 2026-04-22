@@ -51,8 +51,15 @@ export const useCartForm = (): UseCartFormReturn => {
   const [updatingCheckout, setUpdatingCheckout] = useState(false);
   const [showShippingDetails, setShowShippingDetails] = useState(false);
   const [deliveryMethod, setDeliveryMethod] = useState("homeDelivery");
-  const isMissingShippingDetails = !(fullname && phone && address && email);
+  const isMissingShippingDetails = !(
+    fullname &&
+    phone &&
+    address &&
+    email &&
+    selectedRegion
+  );
   const isMissingContactDetails = !(fullname && phone && email);
+  console.log(isMissingContactDetails);
 
   const updateTotals = useCallback((amount: number, productId: string) => {
     setTotals((prevTotals) => {
