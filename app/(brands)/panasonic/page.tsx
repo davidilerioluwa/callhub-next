@@ -66,13 +66,13 @@ const Home: React.FC = () => {
             className="w-full h-full object-cover md:hidden"
           />
           <img
-            src="backgroundPanasonic.png"
+            src="backgroundPanasonic.jpeg"
             alt="Panasonic Desktop"
             className="w-full h-full object-cover hidden md:block"
           />
         </div>
 
-        <div className="h-full pt-10 md:pt-20 pb-10 px-6 md:px-10 lg:px-20 flex flex-col items-start justify-center gap-8 relative z-10 w-full">
+        <div className="h-full md:pt-20 pb-10 px-6 md:px-10 lg:px-20 flex flex-col items-start justify-center gap-8 relative z-10 w-full">
           <div>
             <span className="text-sm text-blue-700 font-medium">
               *Callhub's official partner store for Panasonic

@@ -21,7 +21,7 @@ export default function UserOrdersPage() {
           ? `guestId=${guestId}`
           : "";
 
-      if (!identifier) return;
+      if (!identifier) setLoading(false);
 
       try {
         console.log(identifier);

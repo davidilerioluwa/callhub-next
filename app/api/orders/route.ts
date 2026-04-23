@@ -15,6 +15,7 @@ export async function POST(req: Request) {
     // 1. Zod Validation
     const validation = OrderSchema.safeParse(body);
     if (!validation.success) {
+      console.error("POST_ORDER_VALIDATION_ERROR:", validation.error.format());
       return NextResponse.json(
         {
           message: "Validation failed",
@@ -77,8 +78,7 @@ export async function POST(req: Request) {
     const newOrder = await Order.create({
       ...data,
       orderId: generatedOrderId,
-      subTotal: calculatedSubTotal, // Use verified total
-      deliveryStatus: "processing",
+      subTotal: calculatedSubTotal,
     });
 
     return NextResponse.json(

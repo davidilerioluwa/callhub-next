@@ -20,7 +20,14 @@ export interface iOrder extends Document {
   subTotal: number;
   paymentStatus: "pending" | "paid" | "failed";
   paymentReference: string;
-  deliveryStatus: "processing" | "shipped" | "delivered" | "cancelled";
+  deliveryStatus:
+    | "processing"
+    | "shipped"
+    | "delivered"
+    | "cancelled"
+    | "awaiting pickup"
+    | "picked up";
+  deliveryMethod: "homeDelivery" | "pickup";
   createdAt: Date;
   updatedAt: Date;
 }
@@ -67,7 +74,7 @@ const orderSchema: Schema = new mongoose.Schema(
     },
     address: {
       type: String,
-      required: true,
+      required: false,
     },
     deliveryPrice: {
       type: Number,
@@ -80,7 +87,7 @@ const orderSchema: Schema = new mongoose.Schema(
     },
     region: {
       type: String,
-      required: true,
+      required: false,
     },
     subTotal: {
       type: Number,

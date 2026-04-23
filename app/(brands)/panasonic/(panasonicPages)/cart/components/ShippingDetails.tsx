@@ -115,6 +115,7 @@ const ShippingDetails = ({
       region: selectedRegion,
       state: "Lagos",
       guestId: guestId,
+      deliveryMethod,
     };
 
     try {

@@ -9,14 +9,26 @@ export async function POST(req: Request) {
     console.log("try");
 
     await dbConnect();
-    const body: IUser = await req.json();
+    const body = await req.json();
 
-    const { email, phoneNumber, fullname, address, state, region, guestId } =
-      body;
+    const {
+      email,
+      phoneNumber,
+      fullname,
+      address,
+      state,
+      region,
+      guestId,
+      deliveryMethod,
+    } = body;
     console.log(email, phoneNumber, fullname, address, state, region, guestId);
 
     // 1. Basic Validation: Check for required fields before proceeding
-    if (!fullname || !phoneNumber || !address || !state || !email) {
+    if (
+      deliveryMethod === "homeDelivery"
+        ? !fullname || !phoneNumber || !address || !state || !email
+        : !fullname || !phoneNumber || !email
+    ) {
       return NextResponse.json(
         {
           message: "Missing required shipping fields",

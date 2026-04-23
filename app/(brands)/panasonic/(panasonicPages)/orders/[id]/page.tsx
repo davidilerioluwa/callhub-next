@@ -148,6 +148,8 @@ export default function OrderDetailsPage({ params }: Props) {
                   <option value="shipped">Shipped</option>
                   <option value="delivered">Delivered</option>
                   <option value="cancelled">Cancelled</option>
+                  <option value="awaiting pickup">Awaiting Pickup</option>
+                  <option value="picked up">Picked Up</option>
                 </select>
                 {loading && (
                   <Loader2 className="w-3 h-3 animate-spin text-gray-500" />
@@ -265,10 +267,14 @@ export default function OrderDetailsPage({ params }: Props) {
             <div className="text-white bg-black rounded-2xl border border-gray-100 shadow-sm p-6">
               <h3 className="font-bold mb-4 flex items-center gap-2">
                 <MapPin className="w-4 h-4 " />
-                Shipping Address
+                {order.deliveryMethod === "homeDelivery"
+                  ? " Shipping Address"
+                  : "Pickup Location"}
               </h3>
               <p className="text-sm leading-relaxed">
-                {order.address}
+                {order.deliveryMethod === "homeDelivery"
+                  ? order.address
+                  : " Panasarv Showroom 247B Muri Okunola Street Off Ajose Adeogun Street Victoria Island +234 810 837 188 Ask of Tarun - To redeem your promo price"}
                 <br />
                 <span className="font-bold capitalize">{order.region}</span>
               </p>

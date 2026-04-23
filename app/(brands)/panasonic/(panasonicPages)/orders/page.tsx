@@ -10,7 +10,6 @@ const page = () => {
   const [accountRole, setAccountRole] = useState("");
   const [loading, setLoading] = useState(true);
   console.log(accountRole);
-
   useEffect(() => {
     const getAccountRole = async () => {
       const guestId = localStorage.getItem("guestId");
@@ -18,8 +17,12 @@ const page = () => {
       fetchUserDetails(
         guestId ? { guestId: guestId } : userId ? { userId: userId } : {},
       ).then((userDetails) => {
-        setLoading(false);
-        setAccountRole(userDetails.accountRole);
+        if (userDetails) {
+          setAccountRole(userDetails.role);
+          setLoading(false);
+        } else {
+          setLoading(false);
+        }
       });
     };
     getAccountRole();

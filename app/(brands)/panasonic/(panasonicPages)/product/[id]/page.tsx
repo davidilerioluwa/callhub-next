@@ -87,8 +87,8 @@ const PanasonicProductPage = ({
   return (
     <div className="w-full lg:h-screen bg-gray-50/20 text-black">
       <Navbar />
-      <div className="grid md:grid-cols-2 gap-6 md:gap-20 pt-28 px-6 md:px-20 pb-20 h-full w-full">
-        <div className="lg:h-full max-h-[70vh] bg-white drop-shadow-md  flex items-center justify-center border border-black/30 rounded-lg">
+      <div className="grid md:grid-cols-2 gap-6 md:gap-20 pt-28 px-6 md:px-20 pb-20 h-full w-full ">
+        <div className="lg:h-full max-h-[80vh] bg-white  drop-shadow-md  flex items-center justify-center border border-black/30 rounded-lg">
           {/* Tip: use product.image if available in your store */}
           <img
             src={product.image || "panasonic.jpg"}
@@ -97,7 +97,7 @@ const PanasonicProductPage = ({
           />
         </div>
 
-        <div className="flex flex-col items-start gap-6">
+        <div className="flex flex-col items-start gap-6 max-h-[80vh]">
           <div>
             <h2 className="text-xl font-semibold">{product.title}</h2>
             <span className="text-sm font-bold text-gray-600">
@@ -132,11 +132,11 @@ const PanasonicProductPage = ({
           </div>
 
           <div className="flex flex-col justify-end h-full w-full mt-4">
-            <button className="bg-black text-white px-4 py-4 rounded-lg w-full">
+            {/* <button className="bg-black text-white px-4 py-4 rounded-lg w-full">
               Buy Now
-            </button>
+            </button> */}
             <button
-              className="bg-blue-700 text-white px-4 py-4 rounded-lg w-full mt-4"
+              className="bg-black text-white px-4 py-4 rounded-lg w-full mt-4"
               onClick={() => addItemToCart()}
             >
               Add to Cart
