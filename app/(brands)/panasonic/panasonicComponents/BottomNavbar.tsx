@@ -1,6 +1,7 @@
 "use client";
 import { state } from "@/app/store";
 import { HomeIcon, Search, ShoppingCart, User } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { toast } from "sonner";
@@ -44,10 +45,7 @@ const BottomNavbar = () => {
       {/* <button className=" flex justify-center text-center">
         <Search size={35} />
       </button> */}
-      <button
-        className=" w-full flex justify-center"
-        onClick={() => router.push("/panasonic/cart")}
-      >
+      <Link className=" w-full flex justify-center" href="/panasonic/cart">
         <div className="flex justify-center text-center relative w-fit">
           {" "}
           <span className="absolute -top-3 -right-4 text-white font-bold px-2.5 py-0.5 flex justify-center items-center bg-black rounded-full">
@@ -55,10 +53,13 @@ const BottomNavbar = () => {
           </span>
           <ShoppingCart size={35} />
         </div>
-      </button>
-      <button className=" flex justify-center text-center">
+      </Link>
+      <Link
+        href="/panasonic/account"
+        className=" flex justify-center text-center"
+      >
         <User size={35} />
-      </button>
+      </Link>
     </div>
   );
 };
