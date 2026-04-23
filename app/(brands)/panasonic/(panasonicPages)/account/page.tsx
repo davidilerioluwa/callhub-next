@@ -18,14 +18,14 @@ const SimpleLinkPage = () => {
   return (
     <div className="min-h-screen bg-white flex flex-col items-center pt-28 px-6">
       <h1 className="font-bold text-xl mb-4">My Account</h1>
-      <nav className="w-full max-w-xs flex flex-col items-start ">
+      <nav className="w-full max-w-xs flex flex-col items-start  gap-2">
         {links.map((link) => (
           <Link
             key={link.name}
             href={link.href}
-            className="w-full py-6 bg-white text-black 
+            className="w-full py-6 md:px-3 rounded-lg text-black 
                       border-gray-300 capitalize  text-lg
-                       font-semibold hover:bg-gray-50 flex  justify-between items-center md:justify-start"
+                       font-semibold hover:bg-gray-100 flex  justify-between items-center gap-4 md:justify-start"
           >
             <span className="flex gap-4 items-center">
               <span>{link.icon}</span>
