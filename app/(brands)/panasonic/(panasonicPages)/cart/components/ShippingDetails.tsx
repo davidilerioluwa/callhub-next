@@ -40,8 +40,8 @@ export const regions = [
 
 interface ShippingProps {
   setShowShippingDetails: React.Dispatch<React.SetStateAction<boolean>>;
-  fetchUserDetailsInPageTsx: () => Promise<IUser>;
-  deliveryMethod: string;
+  fetchUserDetailsInPageTsx?: () => Promise<IUser>;
+  deliveryMethod?: string;
 }
 
 const ShippingDetails = ({
@@ -129,7 +129,6 @@ const ShippingDetails = ({
       if (response.ok) {
         const regionData = regions.find((r) => r.id === selectedRegion);
         setShowShippingDetails(false);
-        fetchUserDetailsInPageTsx();
         toast.success("Your Shipping Details has been sucessfully Updated");
       } else {
         alert("Something went wrong saving your details.");

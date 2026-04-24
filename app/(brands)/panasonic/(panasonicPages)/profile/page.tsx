@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { IUser } from "@/app/lib/models/User";
+import ShippingDetails from "../cart/components/ShippingDetails";
 
 export const regions = [
   { id: "agege", label: "Agege", price: 25000 },
@@ -39,17 +40,7 @@ export const regions = [
   { id: "kano", label: "Kano", price: 18000 },
 ];
 
-interface ShippingProps {
-  setShowShippingDetails: React.Dispatch<React.SetStateAction<boolean>>;
-  fetchUserDetailsInPageTsx: () => Promise<IUser>;
-  deliveryMethod: string;
-}
-
-const ShippingDetails = ({
-  setShowShippingDetails,
-  fetchUserDetailsInPageTsx,
-  deliveryMethod,
-}: ShippingProps) => {
+const Profile = () => {
   // Individual States
   const [fullname, setFullname] = useState("");
   const [phone, setPhone] = useState("");
@@ -60,6 +51,7 @@ const ShippingDetails = ({
   // Status States
   const [loading, setLoading] = useState(true);
   const [fetching, setFetching] = useState(false);
+  const [showShippingDetails, setShowShippingDetails] = useState(false);
 
   // 1. GET: Fetch details on mount
 
@@ -104,7 +96,7 @@ const ShippingDetails = ({
       }
     };
     fetchUserDetails();
-  }, []);
+  }, [showShippingDetails]);
 
   // 2. POST: Handle Submission
   if (loading)
@@ -116,8 +108,14 @@ const ShippingDetails = ({
 
   return (
     <div className="w-full flex flex-col md:flex-row gap-4 mt-28 px-6 md:px-12">
+      {showShippingDetails && (
+        <ShippingDetails setShowShippingDetails={setShowShippingDetails} />
+      )}
       <div className="bg-black text-white flex flex-col gap-2 md:gap-4 w-full md:w-fit  p-8 rounded-xl relative">
-        <span className="absolute top-8 right-8">
+        <span
+          className="absolute top-8 right-8"
+          onClick={() => setShowShippingDetails(true)}
+        >
           <Pencil />
         </span>
 
@@ -141,7 +139,10 @@ const ShippingDetails = ({
         </div>
       </div>
       <div className="bg-black w-full text-white flex flex-col gap-2 md:gap-4  p-8 rounded-xl relative">
-        <span className="absolute top-8 right-8">
+        <span
+          className="absolute top-8 right-8"
+          onClick={() => setShowShippingDetails(true)}
+        >
           <Pencil />
         </span>
         <h3 className="text-sm md:text-md uppercase tracking-tighter">
@@ -157,4 +158,4 @@ const ShippingDetails = ({
   );
 };
 
-export default ShippingDetails;
+export default Profile;
