@@ -72,7 +72,7 @@ const ShippingDetails = ({
   );
   const isMissingContactDetails = !(fullname && phone && email);
   useEffect(() => {
-    if (!guestId) return;
+    if (!guestId && !userId) return;
 
     const fetchUserDetails = async () => {
       setFetching(true);

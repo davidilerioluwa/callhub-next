@@ -16,6 +16,5 @@ export const getOrCreateGuestId = async () => {
   const newId = (part1 + part2).toUpperCase();
   await syncGuestToDb(newId);
   localStorage.setItem("guestId", newId);
-
   return newId;
 };

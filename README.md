@@ -34,3 +34,8 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Detailed documentation
+
+1. Guest Id is provided when a user that hasnt created an account tries to add an Item to cart
+2. The guest id is stored tot both local storage and session using next/cookies, and happens both in brand/libs/getOrCreate and the brand/components/navbar

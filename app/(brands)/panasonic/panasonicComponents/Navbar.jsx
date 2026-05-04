@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GiCancel } from "react-icons/gi";
 import { useSnapshot } from "valtio";
+import { signIn } from "next-auth/react";
 
 const Navbar = () => {
   const router = useRouter();
@@ -70,9 +71,12 @@ const Navbar = () => {
             </div>
           </Link>
           {/* <button className='text-cyan-100 px-4 py-2.5 rounded-xl border border-cyan-100/20'>GET IN TOUCH</button> */}
-          {/* <button className="bg-[#1A1A1A] text-gray-100 px-4 py-2.5 rounded-xl font-semibold text-sm">
-            GET IN TOUCH
-          </button> */}
+          <button
+            onClick={() => signIn()}
+            className="bg-[#1A1A1A] text-gray-100 px-4 py-2.5 rounded-xl font-semibold text-sm"
+          >
+            LOGIN
+          </button>
         </div>
       </div>
     </div>
