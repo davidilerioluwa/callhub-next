@@ -56,8 +56,8 @@ const Page = () => {
   // Clean data initialization to prevent infinite loops
   useEffect(() => {
     const guestId = localStorage.getItem("guestId");
-
-    if (!guestId) {
+    const userId = localStorage.getItem("userId");
+    if (!guestId && !userId) {
       setLoading(false);
       return;
     }
@@ -66,8 +66,12 @@ const Page = () => {
       try {
         // fetchUserDetails is stable due to useCallback in hook
         await fetchUserDetails();
-
-        const response = await fetch(`/api/cart?guestId=${guestId}`);
+        const identifier = userId
+          ? `userId=${userId}`
+          : guestId
+            ? `guestId=${guestId}`
+            : "";
+        const response = await fetch(`/api/cart?${identifier}`);
         const data = await response.json();
 
         if (data.error) {

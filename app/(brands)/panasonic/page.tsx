@@ -46,6 +46,8 @@ const Home: React.FC = () => {
   useEffect(() => {
     state.initializeCategories(PANASONIC_CATEGORIES);
     state.loading = true;
+    const userId = localStorage.getItem("userId");
+    console.log(userId);
   }, []);
 
   // Determine if any filter is active.

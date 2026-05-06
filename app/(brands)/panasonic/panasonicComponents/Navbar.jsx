@@ -4,19 +4,23 @@ import { Menu, ShoppingCart, CircleX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { GiCancel } from "react-icons/gi";
 import { useSnapshot } from "valtio";
+import { signIn, signOut } from "next-auth/react";
 
 const Navbar = () => {
   const router = useRouter();
   const snap = useSnapshot(state);
+  const [userId, setuserId] = useState("");
 
   useEffect(() => {
     const guestId = localStorage.getItem("guestId");
-    if (guestId) {
+    const userId = localStorage.getItem("userId");
+    setuserId(userId);
+    if (guestId || userId) {
       const fetchCart = async () => {
         const params = new URLSearchParams();
         params.append("guestId", guestId);
+        params.append("userId", userId);
         const response = await fetch(`/api/cart?${params.toString()}`);
         try {
           const data = await response.json();
@@ -70,9 +74,25 @@ const Navbar = () => {
             </div>
           </Link>
           {/* <button className='text-cyan-100 px-4 py-2.5 rounded-xl border border-cyan-100/20'>GET IN TOUCH</button> */}
-          {/* <button className="bg-[#1A1A1A] text-gray-100 px-4 py-2.5 rounded-xl font-semibold text-sm">
-            GET IN TOUCH
-          </button> */}
+          {!userId && (
+            <button
+              onClick={() => signIn()}
+              className="bg-[#1A1A1A] text-gray-100 px-4 py-2.5 rounded-xl font-semibold text-sm"
+            >
+              LOGIN
+            </button>
+          )}
+          {userId && (
+            <button
+              onClick={() => {
+                signOut();
+                localStorage.removeItem("userId");
+              }}
+              className="bg-[#1A1A1A] text-gray-100 px-4 py-2.5 rounded-xl font-semibold text-sm"
+            >
+              LOGOUT
+            </button>
+          )}
         </div>
       </div>
     </div>

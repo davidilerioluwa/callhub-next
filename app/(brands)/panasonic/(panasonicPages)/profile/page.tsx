@@ -47,8 +47,6 @@ const Profile = () => {
   const [email, setEmail] = useState("");
   const [address, setAddress] = useState("");
   const [selectedRegion, setSelectedRegion] = useState("");
-  console.log(fullname);
-  // Status States
   const [loading, setLoading] = useState(true);
   const [fetching, setFetching] = useState(false);
   const [showShippingDetails, setShowShippingDetails] = useState(false);
@@ -66,7 +64,10 @@ const Profile = () => {
   useEffect(() => {
     const guestId = localStorage.getItem("guestId");
     const userId = localStorage.getItem("userId");
-    if (!guestId) return;
+    console.log("userId:", userId);
+    console.log("guestId:", guestId);
+
+    if (!guestId && !userId) return;
 
     const fetchUserDetails = async () => {
       setFetching(true);
@@ -79,12 +80,12 @@ const Profile = () => {
         const res = await fetch(`/api/profile?${identifier}`);
         setLoading(false);
         if (res.ok) {
-          const data = await res.json();
+          const data: IUser = await res.json();
           if (data) {
             console.log(data);
-            setFullname(data.fullname || "");
-            setPhone(data.phoneNumber || "");
-            setEmail(data.email || "");
+            setFullname(data.contactInformation?.fullname || "");
+            setPhone(data.contactInformation?.phoneNumber || "");
+            setEmail(data.contactInformation?.email || "");
             setAddress(data.address || "");
             setSelectedRegion(data.region || "");
           }

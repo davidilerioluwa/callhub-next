@@ -6,8 +6,6 @@ import { log } from "util";
 
 export async function POST(req: Request) {
   try {
-    console.log("try");
-
     await dbConnect();
     const body = await req.json();
 
@@ -19,6 +17,7 @@ export async function POST(req: Request) {
       state,
       region,
       guestId,
+      userId,
       deliveryMethod,
     } = body;
     console.log(email, phoneNumber, fullname, address, state, region, guestId);
@@ -37,15 +36,30 @@ export async function POST(req: Request) {
         { status: 400 },
       );
     }
+    console.log(body);
+    type CartQuery = { userId?: string } | { guestId?: string };
+    const query: { $or: CartQuery[] } = { $or: [] };
+
+    // if (userId) query.$or.push({ userId });
+    if (guestId) query.$or.push({ guestId });
+    if (userId) query.$or.push({ userId });
+
+    // Fallback: If both are missing,  return nothing
+    if (query.$or.length === 0) {
+      return NextResponse.json([]);
+    }
+    console.log(query);
     const updatedUser = await User.findOneAndUpdate(
-      { guestId: guestId },
+      query,
       {
-        phoneNumber,
-        fullname,
-        address,
-        state,
-        region,
-        email,
+        $set: {
+          "contactInformation.phoneNumber": phoneNumber,
+          "contactInformation.fullname": fullname,
+          "contactInformation.email": email,
+          address,
+          state,
+          region,
+        },
       },
       {
         new: true, // Return the updated document
@@ -76,12 +90,23 @@ export async function GET(req: Request) {
     await dbConnect();
     const { searchParams } = new URL(req.url);
     const guestId = searchParams.get("guestId");
+    const userId = searchParams.get("userId");
 
-    if (!guestId) {
+    if (!guestId && !userId) {
       return NextResponse.json({ message: "Email required" }, { status: 400 });
     }
+    type CartQuery = { userId?: string } | { guestId?: string };
+    const query: { $or: CartQuery[] } = { $or: [] };
 
-    const user = await User.findOne({ guestId });
+    // if (userId) query.$or.push({ userId });
+    if (guestId) query.$or.push({ guestId });
+    if (userId) query.$or.push({ userId });
+
+    // Fallback: If both are missing,  return nothing
+    if (query.$or.length === 0) {
+      return NextResponse.json([]);
+    }
+    const user = await User.findOne(query).lean();
 
     return NextResponse.json(user, { status: 200 });
   } catch (error) {
