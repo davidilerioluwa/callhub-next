@@ -125,8 +125,8 @@ const CartItem = ({
       <TableCell className="py-6 md:py-4">
         <div className="flex items-center gap-4 md:gap-6">
           <img
-            className="w-20 h-20 md:w-24 md:h-24 object-contain bg-gray-50 border border-gray-100 rounded-xl flex-shrink-0"
-            src={"panasonicAc.png"}
+            className="w-20 h-20 md:w-24 md:h-24 object-cover bg-gray-50 border border-gray-100 rounded-xl flex-shrink-0"
+            src={product?.image}
             alt={product?.title}
           />
 
