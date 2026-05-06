@@ -89,9 +89,9 @@ export const useCartForm = (): UseCartFormReturn => {
       if (res.ok) {
         const data = await res.json();
         if (data) {
-          setFullname(data.fullname || "");
-          setPhone(data.phoneNumber || "");
-          setEmail(data.email || "");
+          setFullname(data.contactInformation?.fullname || "");
+          setPhone(data.contactInformation?.phoneNumber || "");
+          setEmail(data.contactInformation?.email || "");
           setAddress(data.address || "");
           setSelectedRegion(data.region || "");
         }

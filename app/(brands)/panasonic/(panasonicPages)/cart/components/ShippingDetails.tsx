@@ -84,13 +84,13 @@ const ShippingDetails = ({
             : "";
         const res = await fetch(`/api/profile?${identifier}`);
         if (res.ok) {
-          const data = await res.json();
-          if (data) {
-            setFullname(data.fullname || "");
-            setPhone(data.phoneNumber || "");
-            setEmail(data.email || "");
-            setAddress(data.address || "");
-            setSelectedRegion(data.region || "");
+          const user: IUser = await res.json();
+          if (user) {
+            setFullname(user.contactInformation?.fullname || "");
+            setPhone(user.contactInformation?.phoneNumber || "");
+            setEmail(user.contactInformation?.email || "");
+            setAddress(user.address || "");
+            setSelectedRegion(user.region || "");
           }
         }
       } catch (err) {
@@ -100,7 +100,7 @@ const ShippingDetails = ({
       }
     };
     fetchUserDetails();
-  }, [guestId]);
+  }, [guestId, userId]);
 
   // 2. POST: Handle Submission
   const handleSubmit = async () => {
@@ -114,7 +114,8 @@ const ShippingDetails = ({
       address,
       region: selectedRegion,
       state: "Lagos",
-      guestId: guestId,
+      ...(userId && { userId: userId }),
+      ...(guestId && { guestId: guestId }),
       deliveryMethod,
     };
 

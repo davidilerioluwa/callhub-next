@@ -3,10 +3,11 @@
 import Cart from "@/app/lib/models/Cart";
 import { getUserSession } from "./session";
 import Order from "@/app/lib/models/Orders";
+import User from "@/app/lib/models/User";
 
 export const mergeAccount = async (guestId: string) => {
   const session = await getUserSession();
-  const userId = session?.id;
+  const userId = session?.userId;
 
   // Safety check: ensure we have both IDs to perform a valid merge
   if (!userId || !guestId) {
@@ -46,9 +47,10 @@ export const mergeAccount = async (guestId: string) => {
         $unset: { guestId: "" },
       },
     );
+    const deletePreviousUser = User.deleteOne({ guestId: guestId });
 
     // Execute everything
-    await Promise.all([...cartOps, orderUpdate]);
+    await Promise.all([...cartOps, orderUpdate, deletePreviousUser]);
 
     return {
       success: true,

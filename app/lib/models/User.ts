@@ -1,9 +1,12 @@
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface IUser extends Document {
+  contactInformation: {
+    email?: string;
+    phoneNumber?: string;
+    fullname?: string;
+  };
   email?: string;
-  phoneNumber?: string;
-  fullname?: string;
   address?: string;
   state?: string;
   region?: string;
@@ -13,6 +16,20 @@ export interface IUser extends Document {
 }
 
 const userSchema: Schema = new mongoose.Schema({
+  contactInformation: {
+    email: {
+      type: String,
+      required: false,
+    },
+    phoneNumber: {
+      type: String,
+      required: false,
+    },
+    fullname: {
+      type: String,
+      required: false,
+    },
+  },
   guestId: {
     type: String,
     required: false,
@@ -22,14 +39,6 @@ const userSchema: Schema = new mongoose.Schema({
     required: false,
   },
   email: {
-    type: String,
-    required: false,
-  },
-  phoneNumber: {
-    type: String,
-    required: false,
-  },
-  fullname: {
     type: String,
     required: false,
   },

@@ -40,7 +40,8 @@ const PanasonicProductPage = ({
 
   const addItemToCart = async () => {
     const guestId = await getOrCreateGuestId();
-    if (!guestId) return; // Safety check for SSR
+    const userId = localStorage.getItem("userId");
+    if (!guestId && !userId) return; // Safety check for SSR
     try {
       toast.loading("adding Item to cart");
       const response = await fetch("/api/cart", {
@@ -49,7 +50,8 @@ const PanasonicProductPage = ({
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          guestId: guestId, // Your unique 12-character string
+          ...(userId && { userId: userId }),
+          ...(guestId && { guestId: guestId }),
           productId: product?._id,
           title: product?.title,
           price: product?.dealerPrice,

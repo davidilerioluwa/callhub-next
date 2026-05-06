@@ -1,21 +1,14 @@
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials"; // 1. Import Credentials
-import { MongoDBAdapter } from "@auth/mongodb-adapter";
 import User from "@/app/lib/models/User";
-import { MongoClient } from "mongodb";
 import dbConnect from "@/app/lib/dbConnect";
 import { getOrCreateUserId } from "@/lib/utils/auth/getOrCreateUserId";
-
-const clientPromise = dbConnect().then(
-  (m) => m.connection.getClient() as unknown as MongoClient,
-);
 
 export const authConfig: NextAuthConfig = {
   // 3. FORCE JWT strategy (Required for Credentials)
   session: { strategy: "jwt" },
   secret: process.env.AUTH_SECRET,
-  adapter: MongoDBAdapter(clientPromise),
   providers: [
     Google({
       clientId: process.env.CLIENT_ID,
@@ -57,7 +50,11 @@ export const authConfig: NextAuthConfig = {
     },
     async session({ session, token }) {
       if (session.user && token?.sub) {
-        session.user.id = token.userId as string;
+        session.user.id = String(token.id);
+        session.user.userId = String(token.userId);
+        if (token.contactInformation) {
+          session.user.contactInformation = token.contactInformation;
+        }
       }
       return session;
     },
@@ -65,11 +62,17 @@ export const authConfig: NextAuthConfig = {
       if (user && user.email) {
         try {
           // 1. Get or Create the ID in MongoDB
-          // const userId = await getOrCreateUserId(user.email);
-          const userId = "testUserID";
+          const userId = await getOrCreateUserId(user.email);
+          console.log(userId);
 
           // 2. Attach it to the token
           token.userId = userId;
+
+          // 3. Fetch and attach contactInformation so it's available everywhere
+          const dbUser = await User.findOne({ email: user.email });
+          if (dbUser?.contactInformation) {
+            token.contactInformation = dbUser.contactInformation;
+          }
         } catch (error) {
           console.error("Error creating user in DB:", error);
         }

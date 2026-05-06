@@ -2,7 +2,8 @@ import { syncGuestToDb } from "./actions/syncGuestToDb";
 
 export const getOrCreateGuestId = async () => {
   // Check if we are in the browser (Next.js SSR safety)
-
+  const userId = localStorage.getItem("userId");
+  if (userId) return null;
   if (typeof window === "undefined") return "";
   console.log("hi");
   const existingId = localStorage.getItem("guestId");

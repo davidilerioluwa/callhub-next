@@ -19,12 +19,14 @@ const page = () => {
       const guestId = localStorage.getItem("guestId");
       if (user) {
         if (!guestId) {
+          localStorage.setItem("userId", String(user.userId));
           toast.success("Your Sign In has been completed successfully");
           router.push("/panasonic");
         } else {
           console.log("guestId exists, merging");
 
           const result = await mergeAccount(guestId);
+          console.log(result);
           if (result.success) {
             router.push("/panasonic");
             localStorage.removeItem("guestId");

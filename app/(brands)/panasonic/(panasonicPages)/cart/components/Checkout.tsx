@@ -1,11 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { FaAngleRight } from "react-icons/fa";
 import CheckoutButton from "./CheckoutButton"; // Adjust path
 import { onPaymentSuccess } from "../utils/onPaymentSuccess";
 import { iCart } from "@/app/lib/models/Cart";
 import { IUser } from "@/app/lib/models/User";
-import { regions } from "./ShippingDetails";
+import ShippingDetails, { regions } from "./ShippingDetails";
 
 interface OrderSummaryProps {
   subTotal: number;
@@ -42,7 +42,11 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
   deliveryMethod,
   setDeliveryMethod,
 }) => {
-  console.log(isMissingContactDetails);
+  useEffect(() => {
+    if (showShippingDetails == false) {
+      fetchUserDetails();
+    }
+  }, [showShippingDetails]);
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-6 w-full">

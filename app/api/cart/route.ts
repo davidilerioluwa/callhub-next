@@ -9,6 +9,7 @@ export async function POST(req: NextRequest) {
   const title = response.title;
   // const userSession= await getUserSession()
   const guestId = response.guestId;
+  const userId = response.userId;
   // console.log(response);
 
   await dbConnect();
@@ -16,8 +17,8 @@ export async function POST(req: NextRequest) {
     const newCart = new Cart({
       productId: productId,
       quantity: quantity,
-      // userId: userId,
-      guestId: guestId,
+      ...(userId && { userId: userId }),
+      ...(guestId && { guestId: guestId }),
       title: title,
     });
     await newCart.save();
@@ -26,6 +27,7 @@ export async function POST(req: NextRequest) {
 
     // if (userId) query.$or.push({ userId });
     if (guestId) query.$or.push({ guestId });
+    if (userId) query.$or.push({ userId });
 
     // Fallback: If both are missing,  return nothing
     if (query.$or.length === 0) {
