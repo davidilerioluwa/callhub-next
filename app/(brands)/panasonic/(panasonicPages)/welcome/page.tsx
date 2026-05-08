@@ -3,13 +3,14 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { mergeAccount } from "@/lib/utils/auth/mergeAccount";
 import { getUserSession } from "@/lib/utils/auth/session";
 import type { User } from "next-auth";
+import MergePermission from "./MergePermission";
 
 const page = () => {
   const router = useRouter();
   const [user, setUser] = useState<User | null>();
+  const [loading, setLoading] = useState(true);
   console.log(user);
 
   useEffect(() => {
@@ -19,29 +20,26 @@ const page = () => {
       const guestId = localStorage.getItem("guestId");
       if (user) {
         if (!guestId) {
+          setLoading(false);
           localStorage.setItem("userId", String(user.userId));
           toast.success("Your Sign In has been completed successfully");
           router.push("/panasonic");
         } else {
-          console.log("guestId exists, merging");
-
-          const result = await mergeAccount(guestId);
-          console.log(result);
-          if (result.success) {
-            router.push("/panasonic");
-            localStorage.removeItem("guestId");
-            localStorage.setItem("userId", String(result.data?.userId));
-          } else {
-            toast.error(result.error);
-          }
+          setLoading(false);
         }
       }
     };
     getUser();
   }, []);
+  if (loading)
+    return (
+      <div className="w-full h-dvh flex justify-center items-center">
+        <Loader2 className="animate-spin" />
+      </div>
+    );
   return (
-    <div className="w-full h-dvh flex justify-center items-center">
-      <Loader2 className="animate-spin" />
+    <div>
+      <MergePermission userId={String(user?.userId)} />
     </div>
   );
 };
