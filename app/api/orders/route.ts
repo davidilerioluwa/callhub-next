@@ -62,7 +62,6 @@ export async function POST(req: Request) {
 
       return acc + product.dealerPrice * cartItem.quantity;
     }, 0);
-
     if (Math.abs(calculatedSubTotal - data.subTotal) > 0.01) {
       return NextResponse.json(
         { message: "Price tampering detected. Calculated total mismatch." },

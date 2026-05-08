@@ -1,12 +1,16 @@
 import { iCart } from "@/app/lib/models/Cart";
+import { IUser } from "@/app/lib/models/User";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 // Use a plain interface for User details to avoid Mongoose dependencies
 interface UserDetails {
-  email?: string;
-  phoneNumber?: string;
-  fullname?: string;
+  contactInformation: {
+    email?: string;
+    phoneNumber?: string;
+    fullname?: string;
+  };
+
   address?: string;
   state?: string;
   region?: string;
@@ -35,14 +39,15 @@ export const onPaymentSuccess = async ({
   try {
     // 1. Fetch user info (from your localStorage-based function)
     const userDetails = await fetchUserDetails();
+    console.log("userDetails:", userDetails);
 
     // 2. Build the payload
     const orderPayload = {
       paymentReference: reference,
       paymentStatus: status === "success" ? "paid" : "failed",
-      fullname: userDetails.fullname,
-      email: userDetails.email,
-      phoneNumber: userDetails.phoneNumber,
+      fullname: userDetails.contactInformation.fullname,
+      email: userDetails.contactInformation.email,
+      phoneNumber: userDetails.contactInformation.phoneNumber,
       address: userDetails.address,
       region: userDetails.region,
       deliveryStatus:
@@ -56,6 +61,7 @@ export const onPaymentSuccess = async ({
       subTotal: subTotal,
       deliveryPrice: deliveryPrice,
     };
+    console.log(orderPayload);
 
     const response = await fetch("/api/orders", {
       method: "POST",
