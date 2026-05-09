@@ -52,6 +52,7 @@ export const authConfig: NextAuthConfig = {
       if (session.user && token?.sub) {
         session.user.id = String(token.id);
         session.user.userId = String(token.userId);
+        session.user.accountRole = String(token.accountRole);
         if (token.contactInformation) {
           session.user.contactInformation = token.contactInformation;
         }
@@ -70,6 +71,7 @@ export const authConfig: NextAuthConfig = {
 
           // 3. Fetch and attach contactInformation so it's available everywhere
           const dbUser = await User.findOne({ email: user.email });
+          token.accountRole = dbUser?.accountRole;
           if (dbUser?.contactInformation) {
             token.contactInformation = dbUser.contactInformation;
           }

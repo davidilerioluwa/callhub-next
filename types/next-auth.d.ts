@@ -28,6 +28,7 @@ declare module "next-auth" {
       phoneNumber?: string;
       fullname?: string;
     };
+    accountRole?: string;
   }
 }
 
@@ -36,6 +37,7 @@ declare module "next-auth/jwt" {
   interface JWT {
     userId?: string;
     id?: string;
+    accountRole?: string;
     contactInformation?: {
       email?: string;
       phoneNumber?: string;
