@@ -18,6 +18,37 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: err });
   }
 }
+export async function PUT(
+  request: Request,
+  { params }: { params: { id: string } },
+) {
+  try {
+    await dbConnect();
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+    const body = await request.json();
+
+    // Sanitize and convert numbers
+    const updatedData = {
+      ...body,
+      dealerPrice: Number(body.dealerPrice),
+      promoPrice: body.promoPrice ? Number(body.promoPrice) : undefined,
+    };
+    console.log(updatedData);
+    const product = await Product.findByIdAndUpdate(id, updatedData, {
+      new: true,
+      runValidators: true,
+    });
+    if (!product) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true, data: product });
+  } catch (error: any) {
+    console.log(error);
+    return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+}
 
 export interface iProduct {
   _id?: string;

@@ -18,7 +18,7 @@ const PANASONIC_CATEGORIES = [
     img: "panasonic/panasonicTv.png",
   },
   {
-    id: "WashingMachines",
+    id: "Washing Machine",
     label: "Washing Machines",
     img: "panasonic/panasonicHomeAppliances.png",
   },
@@ -49,7 +49,7 @@ const page = () => {
   }, []);
   return (
     <div>
-      <div className="flex flex-col">
+      <div className="flex flex-col pt-28">
         {PANASONIC_CATEGORIES.map((category) => (
           <Section
             key={category.id}

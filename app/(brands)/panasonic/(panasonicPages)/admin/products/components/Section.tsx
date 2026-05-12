@@ -4,8 +4,6 @@ import ProductCard from "./ProductCard";
 
 const Section = ({ category, label }: { category: string; label: string }) => {
   const [products, setProducts] = useState<iProduct[]>([]);
-  console.log(products);
-
   useEffect(
     () => {
       // Only fetch if loading is true (triggered by filter or initial mount)
@@ -22,7 +20,9 @@ const Section = ({ category, label }: { category: string; label: string }) => {
 
           const response = await fetch(`/api/products?${params.toString()}`);
           const data = await response.json();
-
+          if (category === "WashingMachines") {
+            console.log(data);
+          }
           if (response.ok) {
             setProducts(data.products || []);
           }
@@ -42,7 +42,15 @@ const Section = ({ category, label }: { category: string; label: string }) => {
     ],
   );
   return (
-    <div className="flex flex-col justify-center items-center w-full px-4 md:px-20">
+    <div className="flex flex-col justify-center items-center w-full px-4 md:px-20 pb-12">
+      <div className="flex items-center justify-between mb-6 border-b pb-6 w-full">
+        <h2 className="text-2xl font-bold text-black">{label}</h2>
+        <div className="flex flex-col items-end">
+          <span className="text-sm text-gray-500">
+            {products.length} Products
+          </span>
+        </div>
+      </div>
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 md:gap-8">
         {products.map((product) => (
           <ProductCard product={product} key={String(product._id)} />
