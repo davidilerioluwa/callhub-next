@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-buttton {
+button {
   cursor: pointer;
+}
+
+.no-scroll {
+  overflow: hidden;
+  height: 100vh;
 }

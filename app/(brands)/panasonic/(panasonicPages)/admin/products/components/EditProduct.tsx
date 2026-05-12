@@ -171,7 +171,7 @@ export default function EditProductForm({
           </div>
         </div>
 
-        <div className="mt-12 mb-20 flex items-center justify-between">
+        <div className="mt-12 mb-28 flex items-center justify-between">
           <button
             type="button"
             onClick={() => setShowEditProduct(false)}

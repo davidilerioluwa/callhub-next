@@ -2,11 +2,21 @@ import { useRouter } from "next/navigation";
 import { iProduct } from "@/app/lib/models/Product";
 import Link from "next/link";
 import EditProductForm from "./EditProduct";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 const ProductCard = ({ product }: { product: iProduct }) => {
   const router = useRouter();
   const [showEditProduct, setShowEditProduct] = useState(false);
   const [currentProduct, setCurrentProduct] = useState(product);
+  useEffect(() => {
+    if (showEditProduct) {
+      document.body.classList.add("no-scroll");
+    } else {
+      document.body.classList.remove("no-scroll");
+    }
+
+    // Cleanup to ensure scroll is restored if component unmounts
+    return () => document.body.classList.remove("no-scroll");
+  }, [showEditProduct]);
 
   return (
     <div className="flex flex-col justify-between gap-2 bg-white p-4 md:p-4 w-full rounded-lg shadow-lg border border-black/10">
