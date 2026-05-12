@@ -18,10 +18,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: err });
   }
 }
-export async function PUT(
-  request: Request,
-  { params }: { params: { id: string } },
-) {
+export async function PUT(request: Request) {
   try {
     await dbConnect();
     const { searchParams } = new URL(request.url);
