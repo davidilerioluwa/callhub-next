@@ -60,7 +60,7 @@ export default function EditProductForm({
       </div>
     );
   return (
-    <div className="fixed top-0 left-0 w-screen overflow-y-auto h-screen bg-white pt-28 py-10 md:pb-48 flex min-h-dvh z-20">
+    <div className="fixed top-0 left-0 w-screen overflow-y-auto h-screen bg-white pt-28 py-10  flex min-h-dvh z-20">
       <form
         onSubmit={(e) => handleSubmit(e)}
         className="max-w-4xl mx-auto bg-white p-10 border border-zinc-200 h-fit rounded-xl shadow-lg"
@@ -171,7 +171,7 @@ export default function EditProductForm({
           </div>
         </div>
 
-        <div className="mt-12 flex items-center justify-between">
+        <div className="mt-12 mb-20 flex items-center justify-between">
           <button
             type="button"
             onClick={() => setShowEditProduct(false)}
