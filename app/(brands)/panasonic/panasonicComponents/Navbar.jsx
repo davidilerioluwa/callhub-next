@@ -6,35 +6,17 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSnapshot } from "valtio";
 import { signIn, signOut } from "next-auth/react";
+import { updateCartState } from "@/app/lib/utils/updateCartState";
 
 const Navbar = () => {
+  const [userId, setUserId] = useState(null);
   const router = useRouter();
   const snap = useSnapshot(state);
-  const [userId, setuserId] = useState("");
-
   useEffect(() => {
-    const guestId = localStorage.getItem("guestId");
     const userId = localStorage.getItem("userId");
-    setuserId(userId);
-    if (guestId || userId) {
-      const fetchCart = async () => {
-        const params = new URLSearchParams();
-        params.append("guestId", guestId);
-        params.append("userId", userId);
-        const response = await fetch(`/api/cart?${params.toString()}`);
-        try {
-          const data = await response.json();
-          if (data.error) {
-            toast.error("sorry something went wrong");
-          } else {
-            if (data.items) {
-              state.cartCount = data.items.length;
-            }
-          }
-        } catch (error) {}
-      };
-      fetchCart();
-    }
+    setUserId(userId);
+
+    updateCartState();
   }, []);
   return (
     <div className="absolute md:fixed top-0 left-0 w-screen border-b border-[#66E8FA]/10 z-30">

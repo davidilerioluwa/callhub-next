@@ -1,6 +1,7 @@
 "use client";
 import { iCart } from "@/app/lib/models/Cart";
 import { iProduct } from "@/app/lib/models/Product";
+import { updateCartState } from "@/app/lib/utils/updateCartState";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Loader2, Trash2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
@@ -107,6 +108,8 @@ const CartItem = ({
       if (response.ok) {
         // Remove from local state
         setCartItems((prev) => prev.filter((_, i) => i !== itemIndex));
+        updateCartState();
+
         // Clear its total contribution
         updateTotals(0, String(item.productId));
       } else {
