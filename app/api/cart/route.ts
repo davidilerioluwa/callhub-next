@@ -10,10 +10,26 @@ export async function POST(req: NextRequest) {
   // const userSession= await getUserSession()
   const guestId = response.guestId;
   const userId = response.userId;
-  // console.log(response);
+  console.log(response);
 
   await dbConnect();
   try {
+    const existingItem = await Cart.findOne({
+      productId: productId,
+      ...(userId && { userId: userId }),
+      ...(guestId && { guestId: guestId }),
+    });
+
+    if (existingItem) {
+      return NextResponse.json(
+        {
+          error: "Item already exists in the cart",
+        },
+        {
+          status: 400,
+        },
+      );
+    }
     const newCart = new Cart({
       productId: productId,
       quantity: quantity,
@@ -40,6 +56,7 @@ export async function POST(req: NextRequest) {
       {
         message: "sucessfully added item to cart",
         items: cartItems,
+        newItem: newCart,
       },
       {
         status: 201,
@@ -53,25 +70,20 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const userId = searchParams.get("userId");
-    const guestId = searchParams.get("guestId");
-    // console.log("guestId: ", guestId);
+    let userId = searchParams.get("userId");
+    let guestId = searchParams.get("guestId");
+    const productId = searchParams.get("productId");
 
     await dbConnect();
-
-    type CartQuery = { userId?: string } | { guestId?: string };
-    const query: { $or: CartQuery[] } = { $or: [] };
-
-    if (userId) query.$or.push({ userId });
-    if (guestId) query.$or.push({ guestId });
-
-    // Fallback: If both are missing,  return nothing
-    if (query.$or.length === 0) {
-      return NextResponse.json([]);
+    if (userId && guestId) {
+      guestId = null;
     }
-
+    const query = {
+      ...(userId && { userId }),
+      ...(guestId && { guestId }),
+      ...(productId && { productId }),
+    };
     const cartItems = await Cart.find(query).sort({ createdAt: -1 });
-    // console.log(cartItems);
 
     return NextResponse.json(
       {
