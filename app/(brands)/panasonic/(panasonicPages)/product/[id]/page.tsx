@@ -55,6 +55,8 @@ const PanasonicProductPage = ({
           params.append("userId", userId);
         } else if (guestId) {
           params.append("guestId", guestId);
+        } else {
+          return;
         }
         params.append("productId", String(currentProduct._id));
         const response = await fetch(`/api/cart?${params.toString()}`);
