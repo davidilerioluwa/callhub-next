@@ -19,7 +19,7 @@ export interface iOrder extends Document {
   deliveryPrice: number; // Optional, can be calculated based on region
   subTotal: number;
   paymentStatus: "pending" | "paid" | "failed";
-  paymentReference: string;
+  paymentReference?: string;
   deliveryStatus:
     | "processing"
     | "shipped"
@@ -100,7 +100,7 @@ const orderSchema: Schema = new mongoose.Schema(
     },
     paymentReference: {
       type: String,
-      required: true,
+      required: false,
     },
     deliveryStatus: {
       type: String,

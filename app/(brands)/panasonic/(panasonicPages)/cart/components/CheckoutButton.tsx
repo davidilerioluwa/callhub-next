@@ -81,7 +81,7 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({
     <PaystackButton
       amount={totalAmount * 100} // Paystack expects amount in Kobo
       publicKey={(process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY as string) || ""}
-      email={email || "customer@example.com"}
+      email={email}
       text="Pay Now"
       onSuccess={({ reference, status }) => {
         onPaymentSuccess({

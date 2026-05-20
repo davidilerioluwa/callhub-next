@@ -6,6 +6,7 @@ import { onPaymentSuccess } from "../utils/onPaymentSuccess";
 import { iCart } from "@/app/lib/models/Cart";
 import { IUser } from "@/app/lib/models/User";
 import ShippingDetails, { regions } from "./ShippingDetails";
+import { handlePickupOrders } from "../utils/handlePickupOrders";
 
 interface OrderSummaryProps {
   subTotal: number;
@@ -180,7 +181,17 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
         <div className="text-center py-2 font-semibold">OR</div>
       )}
       {deliveryMethod === "pickup" && (
-        <button className="w-full h-12 text-lg font-semibold bg-white text-black border-2 cursor-pointer rounded-md flex items-center justify-center">
+        <button
+          onClick={() =>
+            handlePickupOrders({
+              deliveryMethod,
+              items,
+              subTotal,
+              fetchUserDetails,
+            })
+          }
+          className="w-full h-12 text-lg font-semibold bg-white text-black border-2 cursor-pointer rounded-md flex items-center justify-center"
+        >
           Pay On Pickup
         </button>
       )}
