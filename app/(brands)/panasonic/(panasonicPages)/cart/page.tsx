@@ -164,6 +164,7 @@ const Page = () => {
           isMissingShippingDetails={isMissingShippingDetails}
           updatingQuantity={updatingQuantity}
           updatingCheckout={updatingCheckout}
+          setLoading={setLoading}
           showShippingDetails={showShippingDetails}
           setShowShippingDetails={setShowShippingDetails}
           onClose={() => toast("Payment Cancelled")}

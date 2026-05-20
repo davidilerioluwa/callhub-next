@@ -25,6 +25,8 @@ export default function UserOrderRow({ order }: { order: iOrder }) {
     shipped: "bg-purple-700 text-purple-50 ring-purple-600/20",
     delivered: "bg-green-700 text-green-50 ring-green-600/20",
     cancelled: "bg-red-700 text-red-50 ring-red-600/20",
+    "awaiting pickup": "bg-yellow-700 text-yellow-50 ring-yellow-600",
+    "picked up": "bg-green-700 text-green-50 ring-green-600",
   };
 
   return (

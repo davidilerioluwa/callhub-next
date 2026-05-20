@@ -21,7 +21,7 @@ export const OrderSchema = z.object({
   subTotal: z.number().nonnegative(),
   deliveryPrice: z.number().nonnegative().optional(),
   deliveryMethod: z.enum(["homeDelivery", "pickup"]),
-
+  deliveryStatus: z.enum(["processing", "awaiting pickup"]),
   paymentReference: z.string().min(6, "Invalid payment reference").optional(),
   paymentStatus: z.enum(["pending", "paid", "failed"]).default("pending"),
 

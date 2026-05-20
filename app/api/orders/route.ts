@@ -13,6 +13,8 @@ export async function POST(req: Request) {
     await dbConnect();
     const body = await req.json();
     // 1. Zod Validation
+    console.log(body);
+
     const validation = OrderSchema.safeParse(body);
     if (!validation.success) {
       console.error("POST_ORDER_VALIDATION_ERROR:", validation.error.format());
@@ -26,6 +28,8 @@ export async function POST(req: Request) {
     }
 
     const data = validation.data;
+    console.log(data);
+
     const userId = body.userId;
     const guestId = body.guestId;
     type CartQuery = { userId?: string } | { guestId?: string };

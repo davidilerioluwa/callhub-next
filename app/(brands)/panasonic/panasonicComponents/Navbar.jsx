@@ -5,17 +5,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSnapshot } from "valtio";
-import { signIn, signOut } from "next-auth/react";
+import { signIn, signOut, useSession } from "next-auth/react";
 import { updateCartState } from "@/app/lib/utils/updateCartState";
+import { getUserSession } from "@/lib/utils/auth/session";
 
 const Navbar = () => {
-  const [userId, setUserId] = useState(null);
   const router = useRouter();
   const snap = useSnapshot(state);
+  const { data: session, status } = useSession();
+  console.log(status);
   useEffect(() => {
-    const userId = localStorage.getItem("userId");
-    setUserId(userId);
-
     updateCartState();
   }, []);
   return (
@@ -56,7 +55,7 @@ const Navbar = () => {
             </div>
           </Link>
           {/* <button className='text-cyan-100 px-4 py-2.5 rounded-xl border border-cyan-100/20'>GET IN TOUCH</button> */}
-          {!userId && (
+          {status !== "authenticated" && (
             <button
               onClick={() => signIn()}
               className="bg-[#1A1A1A] text-gray-100 px-4 py-2.5 rounded-xl font-semibold text-sm"
@@ -64,7 +63,7 @@ const Navbar = () => {
               LOGIN
             </button>
           )}
-          {userId && (
+          {status === "authenticated" && (
             <button
               onClick={() => {
                 signOut();

@@ -1,6 +1,7 @@
 import { iCart } from "@/app/lib/models/Cart";
 import { redirect } from "next/navigation";
 import { toast } from "sonner";
+import { updateCartState } from "@/app/lib/utils/updateCartState";
 
 export const handlePickupOrders = async ({
   deliveryMethod,
@@ -19,8 +20,7 @@ export const handlePickupOrders = async ({
     fullname: userDetails.contactInformation.fullname,
     email: userDetails.contactInformation.email,
     phoneNumber: userDetails.contactInformation.phoneNumber,
-    deliveryStatus:
-      deliveryMethod === "homeDelivery" ? "processing" : "awaiting pickup",
+    deliveryStatus: "awaiting pickup",
     deliveryMethod: deliveryMethod,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -44,7 +44,7 @@ export const handlePickupOrders = async ({
     const data = await response.json();
 
     if (!response.ok) throw new Error(data.message || "Failed to save order");
-
+    updateCartState();
     console.log("response", response);
     console.log("data", data);
 

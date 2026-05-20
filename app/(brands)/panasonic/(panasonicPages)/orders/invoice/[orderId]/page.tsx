@@ -5,6 +5,7 @@ import { generateInvoicePdf } from "../actions";
 import { notFound, useParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { iOrder } from "@/app/lib/models/Orders";
+import Link from "next/link";
 
 export default function TailwindInvoicePage() {
   const [isDownloading, setIsDownloading] = useState(false);
@@ -77,7 +78,14 @@ export default function TailwindInvoicePage() {
         </h2>
         <p className="text-sm mb-8 max-w-sm mx-auto">
           A copy of this invoice has been sent to your email. You can also click
-          the button below to download it.
+          the button below to download it. click{" "}
+          <Link
+            className="text-blue-700 font-bold"
+            href={`/panasonic/orders/${order.orderId}`}
+          >
+            here
+          </Link>{" "}
+          to view the order details.
         </p>
 
         {/* Highlight Data Points Panel Mapping */}

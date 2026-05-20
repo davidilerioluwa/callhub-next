@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { iOrder } from "@/app/lib/models/Orders";
 import { fetchUserDetails } from "@/app/lib/utils/fetchUserDetails";
 import { updateDeliveryStatus } from "../actions/updateDeliveryStatus";
+import { generateInvoicePdf } from "../invoice/actions";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -131,7 +132,7 @@ export default function OrderDetailsPage({ params }: Props) {
               className={`px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-widest ring-1 ring-inset ${
                 order.paymentStatus === "paid"
                   ? "bg-green-600 text-white ring-green-600/20"
-                  : "bg-yellow-7000 text-yellow-50 ring-yellow-600/20"
+                  : "bg-yellow-700 text-white"
               }`}
             >
               Payment: {order.paymentStatus}
@@ -169,11 +170,14 @@ export default function OrderDetailsPage({ params }: Props) {
           {/* Left Column: Items List */}
           <div className="lg:col-span-2 space-y-6">
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-              <div className="px-6 py-4 border-b border-gray-50 bg-gray-50/50">
+              <div className="px-6 py-4 border-b border-gray-50 bg-gray-50/50 flex justify-between">
                 <h2 className="font-bold text-gray-900 flex items-center gap-2">
                   <Package className="w-4 h-4" />
                   Order Items ({order.items.length})
                 </h2>
+                <button onClick={() => generateInvoicePdf(order)}>
+                  Download Invoice
+                </button>
               </div>
               <div className="divide-y divide-gray-50">
                 {order.items.map((item: any, idx: number) => (

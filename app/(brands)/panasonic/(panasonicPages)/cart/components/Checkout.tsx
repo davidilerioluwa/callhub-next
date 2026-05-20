@@ -25,6 +25,7 @@ interface OrderSummaryProps {
   region: string;
   deliveryMethod: string;
   setDeliveryMethod: (method: string) => void;
+  setLoading: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const OrderSummary: React.FC<OrderSummaryProps> = ({
@@ -42,6 +43,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
   region,
   deliveryMethod,
   setDeliveryMethod,
+  setLoading,
 }) => {
   useEffect(() => {
     if (showShippingDetails == false) {
@@ -182,14 +184,15 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
       )}
       {deliveryMethod === "pickup" && (
         <button
-          onClick={() =>
+          onClick={() => {
+            setLoading(true);
             handlePickupOrders({
               deliveryMethod,
               items,
               subTotal,
               fetchUserDetails,
-            })
-          }
+            });
+          }}
           className="w-full h-12 text-lg font-semibold bg-white text-black border-2 cursor-pointer rounded-md flex items-center justify-center"
         >
           Pay On Pickup
