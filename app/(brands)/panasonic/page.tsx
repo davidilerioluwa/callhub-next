@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import AirConditioners from "./panasonicHomeSections.jsx/AirConditioners";
+
 import Televisions from "./panasonicHomeSections.jsx/Televisions";
 import WashingMachines from "./panasonicHomeSections.jsx/WashingMachines";
 import PanasonicFilter from "./panasonicComponents/PanasonicFilter";
@@ -9,46 +9,77 @@ import TopSideBar from "./panasonicComponents/TopSideBar";
 import { FiFilter } from "react-icons/fi";
 import { useSnapshot } from "valtio";
 import { state, BrandCategory } from "@/app/store";
-
-// --- CONSTANTS ---
-const PANASONIC_CATEGORIES: BrandCategory[] = [
-  {
-    id: "AC",
-    label: "Air Conditioners",
-    component: AirConditioners,
-    img: "panasonic/panasonicAc.png",
-  },
-  {
-    id: "TV",
-    label: "Televisions",
-    component: Televisions,
-    img: "panasonic/panasonicTv.png",
-  },
-  {
-    id: "WashingMachines",
-    label: "Washing Machines",
-    component: WashingMachines,
-    img: "panasonic/panasonicHomeAppliances.png",
-  },
-  {
-    id: "HomeAppliances",
-    label: "Home Appliances",
-    component: null,
-    img: "panasonic/panasonicAc.png",
-  },
-];
+import { useRouter, useSearchParams } from "next/navigation";
+import { groupProductsByCategory } from "./utils";
+import { iProduct } from "@/app/lib/models/Product";
+import { brandCategories } from "@/app/brandCategories";
+import ProductsSection from "./panasonicHomeSections.jsx/Sections";
 
 const Home: React.FC = () => {
   const [showFilterMobile, setShowFilterMobile] = useState<boolean>(false);
+  const [loading, setLoading] = useState(true);
+  const searchParams = useSearchParams();
+  const [products, setProducts] = useState<
+    { category: string; label: string; items: iProduct[] }[]
+  >([]);
+  const initialFilterDetails = useState<{
+    minPrice: number;
+    maxPrice: number;
+    categories: string[];
+  }>();
+  const router = useRouter();
   const snap = useSnapshot(state);
 
   // Initialize store with brand categories on mount
   useEffect(() => {
-    state.initializeCategories(PANASONIC_CATEGORIES);
     state.loading = true;
     const userId = localStorage.getItem("userId");
     console.log(userId);
   }, []);
+
+  useEffect(() => {
+    // 1. Create an async function inside the effect
+    const fetchProducts = async () => {
+      state.loading = true;
+      try {
+        // 2. Pull the values dynamically from the URL, providing fallbacks if they don't exist
+        const categories = searchParams.getAll("category");
+        const minPrice = searchParams.get("minPrice");
+        const maxPrice = searchParams.get("maxPrice");
+        const activeCategories = categories.length > 0 ? categories : [];
+
+        const params = new URLSearchParams();
+        activeCategories.forEach((cat) => {
+          params.append("category", cat);
+        });
+        {
+          minPrice && params.append("minPrice", minPrice);
+        }
+        {
+          maxPrice && params.append("maxPrice", maxPrice);
+        }
+
+        if (params.toString())
+          window.scrollTo({ top: window.innerHeight - 30, behavior: "smooth" });
+
+        const response = await fetch(`/api/products?${params.toString()}`);
+        if (!response.ok) throw new Error("Network response was not ok");
+
+        const data = await response.json();
+        state.loading = false;
+        const groupedData = groupProductsByCategory(data);
+        setLoading(false);
+        setProducts(groupedData);
+      } catch (error) {
+        console.error("Failed to fetch products:", error);
+      }
+    };
+
+    // 5. Fire off the request
+    fetchProducts();
+
+    // Dependency array tracks searchParams so it re-runs whenever the URL changes
+  }, [searchParams]);
 
   // Determine if any filter is active.
   // If false, all sections with a component will render.
@@ -85,12 +116,13 @@ const Home: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 lg:flex flex-wrap gap-4">
-            {PANASONIC_CATEGORIES.map((cat) => (
+            {brandCategories.panasonic.map((cat) => (
               <div
-                key={cat.id}
-                onClick={() =>
-                  state.toggleCategory(cat.id, PANASONIC_CATEGORIES)
-                }
+                key={cat.category}
+                onClick={() => {
+                  setShowFilterMobile(false);
+                  router.push(`/panasonic/?category=${cat.category}`);
+                }}
                 className="bg-white/50 backdrop-blur-sm w-40 h-40 md:w-52 md:h-52 xl:w-60 xl:h-60 flex flex-col items-center justify-center gap-2 rounded-lg cursor-pointer hover:bg-white/70 transition-all border border-transparent hover:border-blue-500"
               >
                 <span className="sm:text-lg font-medium text-center px-2">
@@ -123,9 +155,8 @@ const Home: React.FC = () => {
 
       {snap.loading && <Loading />}
 
-      <div className="w-full min-h-screen flex flex-col md:flex-row gap-8 px-4 md:px-10 lg:px-12 bg-gray-50 pt-10 md:pt-20">
+      <div className="w-full min-h-screen flex flex-col md:flex-row gap-8 px-4 md:px-10 lg:px-12 bg-gray-50 pb-20 pt-10 md:pt-20">
         <PanasonicFilter
-          categories={PANASONIC_CATEGORIES}
           displaySections={snap.displaySections}
           showFilterMobile={showFilterMobile}
           setShowFilterMobile={setShowFilterMobile}
@@ -133,23 +164,13 @@ const Home: React.FC = () => {
         />
 
         <div className="flex flex-col gap-10 flex-1">
-          {PANASONIC_CATEGORIES.map((cat) => {
-            const Section = cat.component;
-            // logic: Show if specific ID is true OR if nothing is checked
-            const shouldShow = snap.displaySections[cat.id] || !isFiltering;
-
-            if (shouldShow && Section) {
-              return (
-                <Section
-                  key={cat.id}
-                  displaySections={snap.displaySections}
-                  setLoading={state.setLoading}
-                  loading={snap.loading}
-                />
-              );
-            }
-            return null;
-          })}
+          {products.map((category) => (
+            <ProductsSection
+              loading={snap.loading}
+              category={category}
+              key={category.category}
+            />
+          ))}
         </div>
       </div>
     </div>

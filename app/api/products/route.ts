@@ -2,7 +2,7 @@ import dbConnect from "@/app/lib/dbConnect";
 import Product from "@/app/lib/models/Product";
 import { NextRequest, NextResponse } from "next/server";
 import { products } from "@/app/(brands)/panasonic/store/products";
-import mongoose from "mongoose";
+import mongoose, { QueryFilter } from "mongoose";
 
 export async function POST(req: NextRequest) {
   await dbConnect();
@@ -67,14 +67,18 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
-    const category = searchParams.get("category");
+
+    // 1. Change .get() to .getAll() to catch an array of multiple categories
+    // Example: ["AC", "Appliances"]
+    const categories = searchParams.getAll("category");
+
     const segment = searchParams.get("segment");
     const minPrice = searchParams.get("minPrice");
     const maxPrice = searchParams.get("maxPrice");
     const search = searchParams.get("search");
 
     // 2. Use FilterQuery type to allow MongoDB operators ($regex, $gte, etc.)
-    let query: mongoose.QueryFilter<iProduct> = {};
+    let query: QueryFilter<iProduct> = {};
 
     // ID / Serial Number Logic
     if (id) {
@@ -85,9 +89,10 @@ export async function GET(req: NextRequest) {
       }
     }
 
-    // Category Filter
-    if (category) {
-      query.category = category;
+    // 3. Updated Category Filter Logic
+    // If the array has items, use MongoDB's $in operator to find products matching ANY listed category
+    if (categories.length > 0) {
+      query.category = { $in: categories };
     }
 
     // Subcategory (Segment) Filter
@@ -112,7 +117,7 @@ export async function GET(req: NextRequest) {
       ];
     }
 
-    // 3. Execute query with sorting by Serial Number
+    // 4. Execute query with sorting by Serial Number
     const products = await Product.find(query).sort({ serialNumber: 1 });
 
     return NextResponse.json(

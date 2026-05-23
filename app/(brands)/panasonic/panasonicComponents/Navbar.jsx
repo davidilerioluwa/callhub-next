@@ -13,7 +13,6 @@ const Navbar = () => {
   const router = useRouter();
   const snap = useSnapshot(state);
   const { data: session, status } = useSession();
-  console.log(status);
   useEffect(() => {
     updateCartState();
   }, []);

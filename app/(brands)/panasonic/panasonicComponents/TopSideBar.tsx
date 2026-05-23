@@ -1,5 +1,6 @@
 "use client";
 import { state } from "@/app/store";
+import Link from "next/link";
 import React from "react";
 import { BiSolidRightArrowAlt } from "react-icons/bi";
 import { useSnapshot } from "valtio";
@@ -10,23 +11,12 @@ const TopSideBar = () => {
   const categories = [
     { label: "Air Conditioners", id: "AC" },
     { label: "Television", id: "TV" },
-    { label: "Washing Machines", id: "WashingMachines" },
+    { label: "Washing Machines", id: "Washing Machine" },
   ];
 
   const handleCategoryClick = (id: string) => {
-    // 1. Update the global display sections (exclusive selection)
-    Object.keys(state.displaySections).forEach((key) => {
-      state.displaySections[key] = key === id;
-    });
-
-    // 2. Trigger loading for the fetch logic in the sections
     state.loading = true;
-
-    // 3. Close the sidebar
     state.showSideBar = false;
-
-    // 4. Scroll to results
-    window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
   };
 
   return (
@@ -37,19 +27,16 @@ const TopSideBar = () => {
       <h1 className="text-2xl font-bold">Categories</h1>
       <div className="flex flex-col gap-4 pl-2">
         {categories.map((category) => (
-          <p
+          <Link
             key={category.id}
-            onClick={(e) => {
-              e.stopPropagation(); // Prevents the parent div from closing it before logic runs
-              handleCategoryClick(category.id);
-            }}
+            href={`/panasonic/?category=${category.id}`}
             className="flex justify-between max-w-md items-center hover:border-y border-black p-2"
           >
             <span className="font-semibold cursor-pointer">
               {category.label}
-            </span>{" "}
+            </span>
             <BiSolidRightArrowAlt />
-          </p>
+          </Link>
         ))}
       </div>
     </div>

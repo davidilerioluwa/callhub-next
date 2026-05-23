@@ -7,70 +7,39 @@ import { useSnapshot } from "valtio";
 import { state, DisplaySectionsState } from "@/app/store";
 
 interface AirConditionersProps {
-  displaySections: DisplaySectionsState;
   loading: boolean;
-  setLoading: (val: boolean) => void;
+  category: { category: string; label: string; items: iProduct[] };
 }
 
-const AirConditioners: React.FC<AirConditionersProps> = ({
-  displaySections,
+const ProductsSection: React.FC<AirConditionersProps> = ({
   loading,
-  setLoading,
+  category,
 }) => {
-  const router = useRouter();
-  const snap = useSnapshot(state); // Access global priceRange
-  const [products, setProducts] = useState<iProduct[]>([]);
-  const [individualLoading, setIndividualLoading] = useState(true);
+  const snap = useSnapshot(state);
 
   useEffect(() => {
     // Only trigger fetch when loading is explicitly true (initial load or filter change)
     if (!loading) return;
 
-    const fetchProducts = async () => {
-      try {
-        const params = new URLSearchParams();
-        params.append("category", "AC");
-
-        // Add global price filters to the request
-        params.append("minPrice", String(snap.priceRange[0]));
-        params.append("maxPrice", String(snap.priceRange[1]));
-
-        const response = await fetch(`/api/products?${params.toString()}`);
-        const data = await response.json();
-
-        if (response.ok) {
-          setProducts(data.products || []);
-        }
-      } catch (error) {
-        console.error("Error fetching AC products:", error);
-      } finally {
-        // Ensure global loading is turned off
-        setLoading(false);
-        setIndividualLoading(false);
-      }
-    };
+    const fetchProducts = async () => {};
 
     fetchProducts();
-  }, [loading, setLoading, snap.priceRange]);
-
-  // Determine visibility: Show if 'AC' filter is on OR if no filters are selected
-  const isFiltering = Object.values(displaySections).some(Boolean);
-  const isVisible = displaySections.AC || !isFiltering;
+  }, [loading, snap.priceRange]);
 
   return (
     <div
       className={`
         w-full bg-gray-50 flex-col justify-center items-center
-        ${!isVisible || loading || individualLoading ? "hidden" : "flex"}
+        ${loading ? "hidden" : "flex"}
       `}
     >
       <div className="flex flex-col justify-center items-center w-full">
         <div className="mx-auto w-full">
           <div className="flex items-center justify-between mb-6 border-b pb-2">
-            <h2 className="text-2xl font-bold text-black">Air Conditioners</h2>
+            <h2 className="text-2xl font-bold text-black">{category.label}</h2>
             <div className="flex flex-col items-end">
               <span className="text-sm text-gray-500">
-                {products.length} Products
+                {category.items.length} Products
               </span>
               <span className="text-[10px] text-blue-600 font-medium">
                 ₦{snap.priceRange[0].toLocaleString()} - ₦
@@ -79,9 +48,9 @@ const AirConditioners: React.FC<AirConditionersProps> = ({
             </div>
           </div>
 
-          {products.length > 0 ? (
+          {category.items.length > 0 ? (
             <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 md:gap-8">
-              {products.map((ac) => (
+              {category.items.map((ac) => (
                 <ProductCard key={String(ac._id)} product={ac} />
               ))}
             </div>
@@ -96,4 +65,4 @@ const AirConditioners: React.FC<AirConditionersProps> = ({
   );
 };
 
-export default AirConditioners;
+export default ProductsSection;

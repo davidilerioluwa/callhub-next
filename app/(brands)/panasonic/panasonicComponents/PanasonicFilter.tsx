@@ -1,8 +1,10 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Range, getTrackBackground } from "react-range";
-import { state, BrandCategory, DisplaySectionsState } from "@/app/store";
-import { useSnapshot } from "valtio";
+import { BrandCategory, DisplaySectionsState } from "@/app/store";
+import { brandCategories } from "@/app/brandCategories";
+import { useRouter, useSearchParams } from "next/navigation";
+import { iProduct } from "@/app/lib/models/Product";
 
 interface TrackPropsWithKey {
   key: React.Key;
@@ -26,23 +28,75 @@ interface ThumbPropsWithKey {
 }
 
 interface FilterProps {
-  categories: BrandCategory[];
+  // Passed via props if needed elsewhere
   showFilterMobile: boolean;
   setShowFilterMobile: React.Dispatch<React.SetStateAction<boolean>>;
   displaySections: DisplaySectionsState;
   loading: boolean;
+
+  // Optional callback props if you need to pass this state up to a parent component:
 }
 
 const PanasonicFilter: React.FC<FilterProps> = ({
-  categories,
   showFilterMobile,
   setShowFilterMobile,
   displaySections,
   loading,
 }) => {
-  const snap = useSnapshot(state);
+  const searchParams = useSearchParams();
   const MIN = 0;
   const MAX = 5000000;
+
+  // Clean Local States
+  const [min, setMin] = useState(MIN);
+  const [max, setMax] = useState(MAX);
+  const [categories, setCategories] = useState<string[]>([]);
+  const router = useRouter();
+  useEffect(() => {
+    const urlCategories = searchParams.getAll("category");
+    const urlMin = searchParams.get("minPrice");
+    const urlMax = searchParams.get("maxPrice");
+
+    setCategories(urlCategories);
+    setMin(urlMin ? Number(urlMin) : MIN);
+    setMax(urlMax ? Number(urlMax) : MAX);
+  }, [searchParams]);
+
+  const applyFilter = () => {
+    const params = new URLSearchParams();
+    if (min !== MIN || max !== MAX || categories.length > 0) {
+      if (min !== MIN || max !== MAX) {
+        params.append("minPrice", min.toString());
+        params.append("maxPrice", max.toString());
+      }
+      if (categories.length > 0) {
+        categories.forEach((cat) => {
+          params.append("category", cat);
+        });
+      }
+    }
+    console.log(params.toString());
+    router.push(`/panasonic/?${params.toString()}`);
+  };
+
+  // Toggle Category Array Function
+  const handleCategoryToggle = (categoryName: string) => {
+    setCategories((prevCategories) => {
+      const isChecked = prevCategories.includes(categoryName);
+
+      const updatedCategories = isChecked
+        ? prevCategories.filter((cat) => cat !== categoryName) // Remove if checked
+        : [...prevCategories, categoryName]; // Add if unchecked
+
+      return updatedCategories;
+    });
+  };
+
+  // Handler for Price Changes
+  const handlePriceChange = (values: number[]) => {
+    setMin(values[0]);
+    setMax(values[1]);
+  };
 
   useEffect(() => {
     setShowFilterMobile(false);
@@ -57,19 +111,21 @@ const PanasonicFilter: React.FC<FilterProps> = ({
         ${loading ? "!hidden" : ""}
       `}
     >
+      {/* Categories Filter */}
       <div className="w-full">
         <h2 className="font-semibold text-lg border-b pb-2">Categories</h2>
         <div className="flex flex-col gap-3 mt-4">
-          {categories.map((cat) => (
+          {brandCategories.panasonic.map((cat) => (
             <label
-              key={cat.id}
+              key={cat.category}
               className="flex items-center gap-3 group cursor-pointer"
             >
               <input
                 type="checkbox"
                 className="w-4 h-4 cursor-pointer accent-blue-700"
-                checked={displaySections[cat.id] || false}
-                onChange={() => state.toggleCategoryMulti(cat.id)}
+                // Controlled directly by our local array state
+                checked={categories.includes(cat.category)}
+                onChange={() => handleCategoryToggle(cat.category)}
               />
               <span className="text-sm text-gray-700 group-hover:text-blue-700 transition-colors">
                 {cat.label}
@@ -79,19 +135,20 @@ const PanasonicFilter: React.FC<FilterProps> = ({
         </div>
       </div>
 
+      {/* Price Slider Filter */}
       <div className="w-full pr-2">
         <h2 className="text-lg font-semibold mb-2">Price Range</h2>
         <div className="flex justify-between w-full mb-4 text-xs font-bold text-blue-700">
-          <span>₦{snap.priceRange[0].toLocaleString()}</span>
-          <span>₦{snap.priceRange[1].toLocaleString()}</span>
+          <span>₦{min.toLocaleString()}</span>
+          <span>₦{max.toLocaleString()}</span>
         </div>
 
         <Range
-          values={[...snap.priceRange]}
+          values={[min, max]}
           step={10000}
           min={MIN}
           max={MAX}
-          onChange={(val: number[]) => state.setPriceRange(val)}
+          onChange={handlePriceChange}
           renderTrack={({ props, children }) => {
             const { key, ...trackProps } = props as TrackPropsWithKey;
             return (
@@ -107,7 +164,7 @@ const PanasonicFilter: React.FC<FilterProps> = ({
                   className="h-2 w-full rounded-full"
                   style={{
                     background: getTrackBackground({
-                      values: [...snap.priceRange],
+                      values: [min, max],
                       colors: ["#e5e7eb", "#1d4ed8", "#e5e7eb"],
                       min: MIN,
                       max: MAX,
@@ -137,8 +194,11 @@ const PanasonicFilter: React.FC<FilterProps> = ({
 
       <button
         type="button"
-        className="w-full bg-black text-white py-3 rounded-lg md:hidden mt-auto font-semibold"
-        onClick={() => setShowFilterMobile(false)}
+        className="w-full bg-black text-white py-3 rounded-lg mt-auto font-semibold"
+        onClick={() => {
+          setShowFilterMobile(false);
+          applyFilter();
+        }}
       >
         Apply Filters
       </button>
