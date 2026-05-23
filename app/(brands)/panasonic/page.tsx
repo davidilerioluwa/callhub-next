@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 
 import Televisions from "./panasonicHomeSections.jsx/Televisions";
 import WashingMachines from "./panasonicHomeSections.jsx/WashingMachines";
@@ -14,6 +14,19 @@ import { groupProductsByCategory } from "./utils";
 import { iProduct } from "@/app/lib/models/Product";
 import { brandCategories } from "@/app/brandCategories";
 import ProductsSection from "./panasonicHomeSections.jsx/Sections";
+
+// ... keep your entire Home component exactly as it is ...
+
+// Create a wrapper component that uses Suspense
+const PanasonicPage: React.FC = () => {
+  return (
+    <Suspense fallback={<Loading />}>
+      <Home />
+    </Suspense>
+  );
+};
+
+export default PanasonicPage;
 
 const Home: React.FC = () => {
   const [showFilterMobile, setShowFilterMobile] = useState<boolean>(false);
@@ -171,5 +184,3 @@ const Home: React.FC = () => {
     </div>
   );
 };
-
-export default Home;
