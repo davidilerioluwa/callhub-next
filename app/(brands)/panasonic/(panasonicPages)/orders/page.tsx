@@ -3,7 +3,6 @@
 import { fetchUserDetails } from "@/app/lib/utils/fetchUserDetails";
 import { Loader2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import AdminOrdersPage from "./components/AdminOrders";
 import UserOrdersPage from "./components/UserOrders";
 
 const page = () => {
@@ -35,9 +34,6 @@ const page = () => {
       </div>
     );
 
-  if (accountRole === "superAdmin") {
-    return <AdminOrdersPage />;
-  }
   return <UserOrdersPage />;
 };
 export default page;

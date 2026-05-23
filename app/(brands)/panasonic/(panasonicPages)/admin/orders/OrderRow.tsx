@@ -2,9 +2,10 @@
 
 import { iOrder } from "@/app/lib/models/Orders";
 import { useState } from "react";
-import { updateDeliveryStatus } from "../actions/updateDeliveryStatus";
+// import { updateDeliveryStatus } from "../actions/updateDeliveryStatus";
 import { Loader2, User, CreditCard } from "lucide-react";
 import Link from "next/link";
+import { updateDeliveryStatus } from "../../orders/actions/updateDeliveryStatus";
 
 export default function OrderRow({ order }: { order: iOrder }) {
   const [loading, setLoading] = useState(false);

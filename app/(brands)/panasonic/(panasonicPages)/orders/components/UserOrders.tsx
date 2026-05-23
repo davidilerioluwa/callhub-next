@@ -1,6 +1,5 @@
 import dbConnect from "@/app/lib/dbConnect";
 import Order, { iOrder } from "@/app/lib/models/Orders";
-import OrderRow from "./OrderRow";
 import { useEffect, useState } from "react";
 import { fetchUserDetails } from "@/app/lib/utils/fetchUserDetails";
 import { Loader2 } from "lucide-react";

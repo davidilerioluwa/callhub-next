@@ -1,16 +1,30 @@
+"use client";
 import dbConnect from "@/app/lib/dbConnect";
 import Order, { iOrder } from "@/app/lib/models/Orders";
 import OrderRow from "./OrderRow";
 import { useEffect, useState } from "react";
 import { fetchUserDetails } from "@/app/lib/utils/fetchUserDetails";
-import { Loader2 } from "lucide-react";
+import { Loader2, Router } from "lucide-react";
+import { getUserSession } from "@/lib/utils/auth/session";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<iOrder[]>([]);
   const [loading, setLoading] = useState(true);
-
+  const router = useRouter();
   useEffect(() => {
     const fetchOrders = async () => {
+      const user = await getUserSession();
+      if (user.accountRole === "admin") {
+      } else if (user.accountRole === "user") {
+        toast.error("You are not authorized to view this page");
+        router.push("/panasonic");
+      } else {
+        toast.error("Sorry, you have to sign in first");
+        router.push("/api/auth/signin");
+      }
+
       const guestId = localStorage.getItem("guestId");
       const userId = localStorage.getItem("userId");
 
@@ -44,7 +58,7 @@ export default function AdminOrdersPage() {
       </div>
     );
   return (
-    <div className="p-4 md:p-8 bg-gray-100 min-h-screen pt-20 md:pt-24">
+    <div className="p-4 md:p-8 bg-gray-100 min-h-screen pt-28">
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 px-2 md:px-0">

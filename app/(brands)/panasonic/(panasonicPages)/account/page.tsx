@@ -64,6 +64,20 @@ const SimpleLinkPage = () => {
           </span>
           <BiSolidRightArrowAlt />
         </Link>
+        <Link
+          href={"/panasonic/admin/orders"}
+          className="w-full py-6 md:px-3 rounded-lg
+                      border-gray-300 capitalize  text-lg
+                       font-semibold flex  justify-between items-center gap-4"
+        >
+          <span className="flex gap-4 items-center">
+            <span>
+              <Package />
+            </span>
+            <span>Orders</span>{" "}
+          </span>
+          <BiSolidRightArrowAlt />
+        </Link>
       </div>
     </div>
   );
