@@ -22,11 +22,6 @@ const Home: React.FC = () => {
   const [products, setProducts] = useState<
     { category: string; label: string; items: iProduct[] }[]
   >([]);
-  const initialFilterDetails = useState<{
-    minPrice: number;
-    maxPrice: number;
-    categories: string[];
-  }>();
   const router = useRouter();
   const snap = useSnapshot(state);
 
