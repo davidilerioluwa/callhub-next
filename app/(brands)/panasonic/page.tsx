@@ -15,9 +15,6 @@ import { iProduct } from "@/app/lib/models/Product";
 import { brandCategories } from "@/app/brandCategories";
 import ProductsSection from "./panasonicHomeSections.jsx/Sections";
 
-// ... keep your entire Home component exactly as it is ...
-
-// Create a wrapper component that uses Suspense
 const PanasonicPage: React.FC = () => {
   return (
     <Suspense fallback={<Loading />}>

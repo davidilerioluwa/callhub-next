@@ -1,21 +1,93 @@
 import dbConnect from "@/app/lib/dbConnect";
 import Product from "@/app/lib/models/Product";
 import { NextRequest, NextResponse } from "next/server";
-import { products } from "@/app/(brands)/panasonic/store/products";
-import mongoose, { QueryFilter } from "mongoose";
+import { QueryFilter } from "mongoose";
+import { v2 as cloudinary } from "cloudinary";
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
+// Helper to strictly round numbers to 2 decimal places using math rather than string conversion
+const formatPrice = (val: any) => {
+  if (val === undefined || val === null || val === "") return undefined;
+  const num = Number(val);
+  if (isNaN(num)) return undefined;
+  // Number.EPSILON ensures perfect rounding for JS floating point edge cases
+  return Math.round((num + Number.EPSILON) * 100) / 100;
+};
 
 export async function POST(req: NextRequest) {
-  await dbConnect();
   try {
-    await Product.deleteMany({});
-    console.log("all previous products deleted");
+    await dbConnect();
+    const body = await req.json();
 
-    await Product.insertMany(products);
-    console.log("all the new products have been added");
+    // Basic validation
+    if (!body.title || !body.dealerPrice || !body.category) {
+      return NextResponse.json(
+        {
+          error:
+            "Missing required fields: title, dealerPrice, and category are required.",
+        },
+        { status: 400 },
+      );
+    }
 
-    return Response.json("sucessfully added to cart");
-  } catch (err: unknown) {
-    return NextResponse.json({ error: err });
+    let imageUrl = body.image;
+
+    // If image is a base64 string, upload to Cloudinary
+    if (imageUrl && imageUrl.startsWith("data:image")) {
+      try {
+        const uploadRes = await cloudinary.uploader.upload(imageUrl, {
+          folder: "panasonic_products",
+        });
+        imageUrl = uploadRes.secure_url;
+      } catch (uploadError) {
+        console.error("Cloudinary upload error:", uploadError);
+        return NextResponse.json(
+          { error: "Failed to upload image" },
+          { status: 500 },
+        );
+      }
+    }
+
+    // Auto-increment serial number if it's not provided or is "Auto-generated"
+    let serialNumber = Number(body.serialNumber);
+    if (isNaN(serialNumber) || !serialNumber) {
+      const maxResult = await Product.aggregate([
+        { $group: { _id: null, maxSerial: { $max: "$serialNumber" } } },
+      ]);
+      serialNumber =
+        maxResult.length > 0 && maxResult[0].maxSerial != null
+          ? maxResult[0].maxSerial + 1
+          : 1;
+    }
+
+    const newProductData = {
+      ...body,
+      dealerPrice: formatPrice(body.dealerPrice),
+      promoPrice: formatPrice(body.promoPrice),
+      serialNumber,
+      image: imageUrl,
+    };
+
+    const product = await Product.create(newProductData);
+
+    return NextResponse.json({ success: true, data: product }, { status: 201 });
+  } catch (err: any) {
+    console.error("POST /api/products Error:", err);
+    if (err.name === "ValidationError") {
+      return NextResponse.json(
+        { error: "Validation failed", details: err.errors },
+        { status: 400 },
+      );
+    }
+    return NextResponse.json(
+      { error: "Failed to create product", details: err.message },
+      { status: 500 },
+    );
   }
 }
 export async function PUT(request: Request) {
@@ -25,11 +97,30 @@ export async function PUT(request: Request) {
     const id = searchParams.get("id");
     const body = await request.json();
 
+    let imageUrl = body.image;
+
+    // If image is a base64 string, upload to Cloudinary
+    if (imageUrl && imageUrl.startsWith("data:image")) {
+      try {
+        const uploadRes = await cloudinary.uploader.upload(imageUrl, {
+          folder: "panasonic_products",
+        });
+        imageUrl = uploadRes.secure_url;
+      } catch (uploadError) {
+        console.error("Cloudinary upload error:", uploadError);
+        return NextResponse.json(
+          { error: "Failed to upload image" },
+          { status: 500 },
+        );
+      }
+    }
+
     // Sanitize and convert numbers
     const updatedData = {
       ...body,
-      dealerPrice: Number(body.dealerPrice),
-      promoPrice: body.promoPrice ? Number(body.promoPrice) : undefined,
+      dealerPrice: formatPrice(body.dealerPrice),
+      promoPrice: formatPrice(body.promoPrice),
+      image: imageUrl,
     };
     console.log(updatedData);
     const product = await Product.findByIdAndUpdate(id, updatedData, {
@@ -59,6 +150,7 @@ export interface iProduct {
   promoPrice?: number;
   productCode?: string;
   productLink?: string;
+  image?: string;
 }
 
 export async function GET(req: NextRequest) {

@@ -6,6 +6,9 @@ import { toast } from "sonner";
 import { useSnapshot } from "valtio";
 import { state } from "@/app/store";
 import Section from "./components/Section";
+import { Plus } from "lucide-react";
+import EditProductForm from "./components/EditProduct";
+
 const PANASONIC_CATEGORIES = [
   {
     id: "AC",
@@ -32,6 +35,8 @@ const PANASONIC_CATEGORIES = [
 
 const page = () => {
   const [products, setProducts] = useState([]);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+
   const router = useRouter();
   const snap = useSnapshot(state);
   const getProducts = async () => {
@@ -50,6 +55,16 @@ const page = () => {
   return (
     <div>
       <div className="flex flex-col pt-28">
+        <div className="flex justify-end px-6 mb-6 md:px-20">
+          <button
+            onClick={() => setIsPanelOpen(true)}
+            className="flex items-center gap-2 px-4 py-3  font-medium text-white transition-colors bg-black rounded-lg shadow-sm hover:bg-zinc-800"
+          >
+            <Plus className="w-4 h-4" />
+            Create New Product
+          </button>
+        </div>
+
         {PANASONIC_CATEGORIES.map((category) => (
           <Section
             key={category.id}
@@ -58,6 +73,22 @@ const page = () => {
           />
         ))}
       </div>
+
+      <button
+        onClick={() => setIsPanelOpen(true)}
+        className="fixed bottom-20 right-12 z-50 flex items-center justify-center p-4 text-white transition-colors bg-black rounded-full shadow-lg hover:bg-zinc-800"
+      >
+        <Plus className="w-6 h-6" />
+      </button>
+
+      {/* Uncomment and adjust the component below to render your panel */}
+      {isPanelOpen && (
+        <EditProductForm
+          setShowEditProduct={setIsPanelOpen}
+          currentProduct={{} as any}
+          setCurrentProduct={() => {}}
+        />
+      )}
     </div>
   );
 };

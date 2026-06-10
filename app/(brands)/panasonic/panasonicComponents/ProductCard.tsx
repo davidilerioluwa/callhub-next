@@ -38,8 +38,6 @@ const ProductCard = ({ product }: { product: iProduct }) => {
         <Link
           className="mt-4 bg-black text-white px-4 py-2 rounded-lg cursor-pointer hover:bg-zinc-800 transition-colors text-center"
           href={`/panasonic/product/${product.serialNumber}`}
-          // syncLocalImagesToCloudinary()
-          // () => repairProductData()
         >
           View Details
         </Link>
