@@ -1,6 +1,6 @@
 "use client";
 import { state } from "@/app/store";
-import { Menu, ShoppingCart, CircleX } from "lucide-react";
+import { Menu, ShoppingCart, CircleX, ChevronDown, User } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -13,6 +13,8 @@ const Navbar = () => {
   const router = useRouter();
   const snap = useSnapshot(state);
   const { data: session, status } = useSession();
+  const [showDropdown, setShowDropdown] = useState(false);
+
   useEffect(() => {
     updateCartState();
   }, []);
@@ -63,15 +65,63 @@ const Navbar = () => {
             </button>
           )}
           {status === "authenticated" && (
-            <button
-              onClick={() => {
-                signOut();
-                localStorage.removeItem("userId");
-              }}
-              className="bg-[#1A1A1A] text-gray-100 px-4 py-2.5 rounded-xl font-semibold text-sm"
-            >
-              LOGOUT
-            </button>
+            <div className="relative">
+              <button
+                onClick={() => setShowDropdown(!showDropdown)}
+                className="flex items-center gap-2 bg-[#1A1A1A] text-gray-100 px-4 py-2.5 rounded-xl font-semibold text-sm hover:bg-black transition"
+              >
+                <User size={18} />
+                <span className="hidden md:block">
+                  {session?.user?.name?.split(" ")[0] || "Profile"}
+                </span>
+                <ChevronDown
+                  size={16}
+                  className={`transition-transform duration-200 ${showDropdown ? "rotate-180" : ""}`}
+                />
+              </button>
+
+              {showDropdown && (
+                <div className="absolute right-0 mt-2 w-56 bg-white border border-zinc-200 rounded-2xl shadow-xl py-2 flex flex-col z-50">
+                  <div className="px-4 py-3 border-b border-zinc-100">
+                    <p className="text-sm font-bold text-black">
+                      {session?.user?.name}
+                    </p>
+                    <p className="text-xs text-zinc-500 truncate">
+                      {session?.user?.email}
+                    </p>
+                  </div>
+                  <div className="flex flex-col py-2">
+                    <Link
+                      href="/panasonic/account"
+                      onClick={() => setShowDropdown(false)}
+                      className="px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-black transition"
+                    >
+                      My Account
+                    </Link>
+                    <Link
+                      href="/panasonic/orders"
+                      onClick={() => setShowDropdown(false)}
+                      className="px-4 py-2 text-sm text-zinc-700 hover:bg-zinc-50 hover:text-black transition"
+                    >
+                      Orders
+                    </Link>
+                    {/* Feel free to add/adjust the hrefs here to match exactly what is in your account/page.tsx */}
+                  </div>
+                  <div className="border-t border-zinc-100 pt-2">
+                    <button
+                      onClick={() => {
+                        signOut();
+                        localStorage.removeItem("userId");
+                        setShowDropdown(false);
+                      }}
+                      className="w-full text-left px-4 py-2 text-sm text-red-600 font-medium hover:bg-red-50 transition"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
         </div>
       </div>

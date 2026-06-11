@@ -52,6 +52,7 @@ const page = () => {
   useEffect(() => {
     getProducts();
   }, []);
+
   return (
     <div>
       <div className="flex flex-col pt-28">

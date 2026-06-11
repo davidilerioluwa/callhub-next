@@ -108,7 +108,7 @@ export default function EditProductForm({
     <div className="fixed top-0 left-0 w-screen overflow-y-auto h-screen bg-white pt-28 py-10  flex min-h-dvh z-20">
       <form
         onSubmit={(e) => handleSubmit(e)}
-        className="max-w-4xl mx-auto md:bg-white p-6 md:p-10 md:border border-zinc-200 h-fit rounded-xl shadow-lg"
+        className="w-full max-w-4xl mx-auto md:bg-white p-6 md:p-10 md:border border-zinc-200 h-fit rounded-xl shadow-lg"
       >
         <div className="mb-10 border-b border-black pb-4">
           <h2 className="text-3xl text-black">
