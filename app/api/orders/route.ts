@@ -6,7 +6,7 @@ import { OrderSchema } from "./validations";
 import Cart from "@/app/lib/models/Cart";
 import Product from "@/app/lib/models/Product";
 import User from "@/app/lib/models/User";
-import { delimiter } from "path";
+import nodemailer from "nodemailer";
 
 export async function POST(req: Request) {
   try {
@@ -73,6 +73,46 @@ export async function POST(req: Request) {
       );
     }
 
+    const totalExpectedAmount = calculatedSubTotal + (data.deliveryPrice || 0);
+
+    // 5. Paystack Verification
+    if (data.paymentReference) {
+      try {
+        const paystackRes = await fetch(
+          `https://api.paystack.co/transaction/verify/${data.paymentReference}`,
+          {
+            headers: {
+              Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}`,
+            },
+          },
+        );
+        const paystackData = await paystackRes.json();
+        console.log(paystackData);
+        if (!paystackData.status || paystackData.data.status !== "success") {
+          return NextResponse.json(
+            { message: "Payment verification failed on Paystack." },
+            { status: 400 },
+          );
+        }
+
+        // Paystack returns amount in kobo, so multiply your expected NGN total by 100
+        if (
+          paystackData.data.amount !== Math.round(totalExpectedAmount * 100)
+        ) {
+          return NextResponse.json(
+            { message: "Price tampering detected. Paystack amount mismatch." },
+            { status: 400 },
+          );
+        }
+      } catch (err) {
+        console.error("Paystack Verification Error:", err);
+        return NextResponse.json(
+          { message: "Error verifying payment on Paystack." },
+          { status: 500 },
+        );
+      }
+    }
+
     // 3. Generate Order ID
     const timestamp = Date.now();
     const randomSuffix = crypto.randomBytes(2).toString("hex").toUpperCase();
@@ -83,6 +123,49 @@ export async function POST(req: Request) {
       orderId: generatedOrderId,
       subTotal: calculatedSubTotal,
     });
+
+    // 6. Send Emails asynchronously
+    try {
+      const transporter = nodemailer.createTransport({
+        host: "smtp.zoho.com",
+        port: 465,
+        secure: true,
+        auth: {
+          user: process.env.ZOHO_USER,
+          pass: process.env.ZOHO_APP_PASS,
+        },
+      });
+
+      await Promise.all([
+        transporter.sendMail({
+          from: process.env.ZOHO_USER,
+          to: data.email,
+          subject: `Order Confirmation - ${generatedOrderId}`,
+          html: `
+            <h2>Thank you for your order, ${data.fullname}!</h2>
+            <p>We have successfully received your order <strong>${generatedOrderId}</strong>.</p>
+            <p><strong>Total Amount:</strong> ₦${totalExpectedAmount.toLocaleString()}</p>
+            <p>We will notify you once your order is processed.</p>
+          `,
+        }),
+        transporter.sendMail({
+          from: process.env.ZOHO_USER,
+          to: "sales@callhub.com.ng",
+          subject: `New Order Received - ${generatedOrderId}`,
+          html: `
+            <h2>New Order Placed: ${generatedOrderId}</h2>
+            <p><strong>Customer:</strong> ${data.fullname} (${data.email})</p>
+            <p><strong>Phone:</strong> ${data.phoneNumber}</p>
+            <p><strong>Total Amount:</strong> ₦${totalExpectedAmount.toLocaleString()}</p>
+            <p><strong>Delivery Method:</strong> ${data.deliveryMethod}</p>
+            <p>Check the admin dashboard for more details.</p>
+          `,
+        }),
+      ]);
+    } catch (mailError) {
+      console.error("EMAIL_SEND_ERROR:", mailError);
+      // We don't throw the error because the order itself was successfully created
+    }
 
     return NextResponse.json(
       {

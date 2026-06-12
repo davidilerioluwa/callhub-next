@@ -28,6 +28,7 @@ interface CheckoutButtonProps {
   fetchUserDetails: () => Promise<IUser>;
   deliveryPrice: number;
   deliveryMethod: string;
+  setLoading: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const CheckoutButton: React.FC<CheckoutButtonProps> = ({
@@ -43,6 +44,7 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   deliveryPrice,
   deliveryMethod,
   isMissingContactDetails,
+  setLoading,
 }) => {
   const totalAmount = subTotal + deliveryPrice;
   const router = useRouter();
@@ -92,6 +94,7 @@ const CheckoutButton: React.FC<CheckoutButtonProps> = ({
           subTotal,
           deliveryPrice,
           deliveryMethod,
+          setLoading,
         }).then((res) => {
           res?.successful && router.push(`/panasonic/orders/${res.orderId}`);
         });

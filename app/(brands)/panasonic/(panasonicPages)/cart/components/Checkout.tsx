@@ -177,6 +177,7 @@ const OrderSummary: React.FC<OrderSummaryProps> = ({
         updatingCheckout={updatingCheckout}
         onShowShipping={() => setShowShippingDetails(true)}
         onClose={onClose}
+        setLoading={setLoading}
       />
 
       {deliveryMethod === "pickup" && (

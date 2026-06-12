@@ -1,6 +1,4 @@
 import { iCart } from "@/app/lib/models/Cart";
-import { IUser } from "@/app/lib/models/User";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 // Use a plain interface for User details to avoid Mongoose dependencies
@@ -27,6 +25,7 @@ export const onPaymentSuccess = async ({
   subTotal,
   deliveryPrice,
   deliveryMethod,
+  setLoading,
 }: {
   reference: string;
   status: string;
@@ -35,12 +34,12 @@ export const onPaymentSuccess = async ({
   subTotal?: number;
   deliveryPrice?: number;
   deliveryMethod: string;
+  setLoading: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   try {
+    setLoading(true);
     // 1. Fetch user info (from your localStorage-based function)
     const userDetails = await fetchUserDetails();
-    console.log("userDetails:", userDetails);
-
     // 2. Build the payload
     const orderPayload = {
       paymentReference: reference,
