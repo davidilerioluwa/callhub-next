@@ -31,17 +31,20 @@ const page = () => {
     };
     getUser();
   }, []);
-  if (loading)
+  if (loading) {
     return (
       <div className="w-full h-dvh flex justify-center items-center">
         <Loader2 className="animate-spin" />
       </div>
+    )
+  } else {
+
+    return (
+      <div>
+        <MergePermission userId={String(user?.userId)} />
+      </div>
     );
-  return (
-    <div>
-      <MergePermission userId={String(user?.userId)} />
-    </div>
-  );
+  }
 };
 
 export default page;
