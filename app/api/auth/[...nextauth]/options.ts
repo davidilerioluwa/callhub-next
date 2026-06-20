@@ -4,8 +4,6 @@ import Credentials from "next-auth/providers/credentials"; // 1. Import Credenti
 import User from "@/app/lib/models/User";
 import dbConnect from "@/app/lib/dbConnect";
 import { getOrCreateUserId } from "@/lib/utils/auth/getOrCreateUserId";
-import { MongoDBAdapter } from "@auth/mongodb-adapter";
-import clientPromise from "@/app/lib/mongodb";
 import bcrypt from "bcrypt";
 
 export const authConfig: NextAuthConfig = {

@@ -20,7 +20,6 @@ const page = () => {
       const guestId = localStorage.getItem("guestId");
       if (user) {
         if (!guestId) {
-          setLoading(false);
           localStorage.setItem("userId", String(user.userId));
           toast.success("Your Sign In has been completed successfully");
           router.push("/panasonic");
