@@ -14,7 +14,10 @@ const generateShortId = (): string => {
     .toUpperCase(); // Optional: Make it uppercase for readability
 };
 
-export const getOrCreateUserId = async (email: string) => {
+export const getOrCreateUserId = async (
+  email: string,
+  implementInDb: boolean,
+) => {
   if (!email) throw new Error("Email is required");
   console.log("email:", email);
 
@@ -22,17 +25,23 @@ export const getOrCreateUserId = async (email: string) => {
     // 1. Find the user by email
     let user = await User.findOne({ email });
     console.log("user:", user);
-
-    if (!user) {
-      // Create the user if they don't exist (e.g., first-time Google sign in)
+    // only actually create implement the userId in the database if its not the credentials provider
+    if (implementInDb) {
+      if (!user) {
+        // Create the user if they don't exist (e.g., first-time Google sign in)
+        const newId = generateShortId();
+        await User.create({
+          email,
+          userId: newId,
+          accountRole: "user", // Satisfies your Mongoose schema requirements
+        });
+        return newId;
+      }
+    } else if (!implementInDb && !user) {
       const newId = generateShortId();
-      await User.create({
-        email,
-        userId: newId,
-        accountRole: "user", // Satisfies your Mongoose schema requirements
-      });
       return newId;
     }
+    console.log("user", user);
 
     // 2. If user exists but doesn't have a userId, generate and save it
     if (!user.userId) {

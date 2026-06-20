@@ -4,8 +4,12 @@ import Credentials from "next-auth/providers/credentials"; // 1. Import Credenti
 import User from "@/app/lib/models/User";
 import dbConnect from "@/app/lib/dbConnect";
 import { getOrCreateUserId } from "@/lib/utils/auth/getOrCreateUserId";
+import { MongoDBAdapter } from "@auth/mongodb-adapter";
+import clientPromise from "@/app/lib/mongodb";
+import bcrypt from "bcrypt";
 
 export const authConfig: NextAuthConfig = {
+  adapter: MongoDBAdapter(clientPromise),
   // 3. FORCE JWT strategy (Required for Credentials)
   session: { strategy: "jwt" },
   secret: process.env.AUTH_SECRET,
@@ -14,6 +18,37 @@ export const authConfig: NextAuthConfig = {
       clientId: process.env.CLIENT_ID,
       clientSecret: process.env.CLIENT_SECRET,
       allowDangerousEmailAccountLinking: true,
+    }),
+    Credentials({
+      name: "Credentials",
+      credentials: {
+        email: { label: "Email", type: "text" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.password) return null;
+
+        await dbConnect();
+        const user = await User.findOne({ email: credentials.email });
+
+        if (!user || !user.password)
+          throw new Error("Invalid email or password");
+
+        if (!user.isVerified)
+          throw new Error("Please verify your email before logging in");
+
+        const isPasswordValid = await bcrypt.compare(
+          String(credentials.password),
+          user.password,
+        );
+        if (!isPasswordValid) throw new Error("Invalid email or password");
+
+        return {
+          id: user._id.toString(),
+          email: user.email,
+          name: user.contactInformation?.fullname || user.email,
+        };
+      },
     }),
   ],
   pages: {

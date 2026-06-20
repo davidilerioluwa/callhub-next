@@ -13,6 +13,10 @@ export interface IUser extends Document {
   guestId?: string;
   userId?: string;
   accountRole?: string;
+  password?: string;
+  isVerified?: boolean;
+  verificationToken?: string;
+  verificationTokenExpires?: Date;
 }
 
 const userSchema: Schema = new mongoose.Schema({
@@ -58,6 +62,22 @@ const userSchema: Schema = new mongoose.Schema({
     type: String,
     enum: ["user", "admin", "superAdmin"],
     required: true,
+  },
+  password: {
+    type: String,
+    required: false,
+  },
+  isVerified: {
+    type: Boolean,
+    default: false,
+  },
+  verificationToken: {
+    type: String,
+    required: false,
+  },
+  verificationTokenExpires: {
+    type: Date,
+    required: false,
   },
 });
 const User = mongoose.models.User || mongoose.model<IUser>("User", userSchema);

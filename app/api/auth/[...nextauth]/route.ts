@@ -1,2 +1,3 @@
-import { handlers } from "./options"; // path to the file we just created
+import { handlers } from "./options";
+
 export const { GET, POST } = handlers;

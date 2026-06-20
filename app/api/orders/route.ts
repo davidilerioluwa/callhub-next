@@ -151,7 +151,7 @@ export async function POST(req: Request) {
         transporter.sendMail({
           from: process.env.ZOHO_USER,
           to: "sales@callhub.com.ng",
-          subject: `New Order Received - ${generatedOrderId}`,
+          subject: `New Order Received from Callhub Ecommerce store - ${generatedOrderId}`,
           html: `
             <h2>New Order Placed: ${generatedOrderId}</h2>
             <p><strong>Customer:</strong> ${data.fullname} (${data.email})</p>
@@ -201,6 +201,19 @@ export async function GET(req: Request) {
     const guestId = searchParams.get("guestId");
     const orderId = searchParams.get("orderId"); // New param
 
+    // Filter & Sort Params
+    const paymentStatus = searchParams.get("paymentStatus");
+    const deliveryStatus = searchParams.get("deliveryStatus");
+    const deliveryMethod = searchParams.get("deliveryMethod");
+    const region = searchParams.get("region");
+    const filterUserId = searchParams.get("filterUserId");
+    const dateStart = searchParams.get("dateStart");
+    const dateEnd = searchParams.get("dateEnd");
+    const search = searchParams.get("search");
+
+    const sortField = searchParams.get("sortField") || "createdAt";
+    const sortDir = searchParams.get("sortDir") === "asc" ? 1 : -1;
+
     if (!userId && !guestId) {
       return NextResponse.json(
         { error: "User identification required" },
@@ -219,7 +232,7 @@ export async function GET(req: Request) {
     // 2. Determine the Order Query based on Role
     // If SuperAdmin, we don't force the userId filter.
     // If regular user, we MUST include their ID in the filter for security.
-    const isAdmin = user.accountRole === "superAdmin";
+    const isAdmin = user.accountRole === "superAdmin" || user.accountRole === "admin";
 
     // Security filter: regular users can only see their own stuff
     const securityFilter = isAdmin ? {} : userQuery;
@@ -239,9 +252,39 @@ export async function GET(req: Request) {
       return NextResponse.json(singleOrder, { status: 200 });
     }
 
-    // 4. Default: Return all applicable orders
-    const orders = await Order.find(securityFilter)
-      .sort({ createdAt: -1 })
+    // 4. Default: Return all applicable orders with filters
+    const additionalFilters: any = {};
+    if (paymentStatus && paymentStatus !== "all") additionalFilters.paymentStatus = paymentStatus;
+    if (deliveryStatus && deliveryStatus !== "all") additionalFilters.deliveryStatus = deliveryStatus;
+    if (deliveryMethod && deliveryMethod !== "all") additionalFilters.deliveryMethod = deliveryMethod;
+    if (region && region !== "all") additionalFilters.region = region;
+    if (isAdmin && filterUserId) additionalFilters.userId = filterUserId;
+
+    if (dateStart || dateEnd) {
+      additionalFilters.createdAt = {};
+      if (dateStart) additionalFilters.createdAt.$gte = new Date(dateStart);
+      if (dateEnd) {
+        const end = new Date(dateEnd);
+        end.setHours(23, 59, 59, 999);
+        additionalFilters.createdAt.$lte = end;
+      }
+    }
+
+    if (search) {
+      const searchRegex = new RegExp(search, "i");
+      additionalFilters.$or = [
+        { fullname: searchRegex },
+        { email: searchRegex },
+        { phoneNumber: searchRegex },
+        { orderId: searchRegex },
+      ];
+    }
+
+    // Merge filters (securityFilter will overwrite user ID if not admin)
+    const finalQuery = { ...additionalFilters, ...securityFilter };
+
+    const orders = await Order.find(finalQuery)
+      .sort({ [sortField]: sortDir as 1 | -1 })
       .lean();
 
     return NextResponse.json(orders, { status: 200 });

@@ -5,9 +5,7 @@ export const getOrCreateGuestId = async () => {
   const userId = localStorage.getItem("userId");
   if (userId) return null;
   if (typeof window === "undefined") return "";
-  console.log("hi");
   const existingId = localStorage.getItem("guestId");
-  console.log(existingId);
   if (existingId) return existingId;
 
   // Generate 12 random alphanumeric characters
