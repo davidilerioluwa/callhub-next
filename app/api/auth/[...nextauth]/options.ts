@@ -98,7 +98,7 @@ export const authConfig: NextAuthConfig = {
       if (user && user.email) {
         try {
           // 1. Get or Create the ID in MongoDB
-          const userId = await getOrCreateUserId(user.email);
+          const userId = await getOrCreateUserId(user.email, true);
           console.log(userId);
 
           // 2. Attach it to the token

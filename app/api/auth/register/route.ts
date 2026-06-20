@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     });
 
     // 4. Send Email
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3001";
     const verificationLink = `${baseUrl}/api/auth/verifyEmail?email=${encodeURIComponent(email)}&code=${verificationToken}`;
 
     try {
