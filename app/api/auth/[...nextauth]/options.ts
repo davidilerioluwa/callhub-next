@@ -9,7 +9,6 @@ import clientPromise from "@/app/lib/mongodb";
 import bcrypt from "bcrypt";
 
 export const authConfig: NextAuthConfig = {
-  adapter: MongoDBAdapter(clientPromise),
   // 3. FORCE JWT strategy (Required for Credentials)
   session: { strategy: "jwt" },
   secret: process.env.AUTH_SECRET,
@@ -44,7 +43,7 @@ export const authConfig: NextAuthConfig = {
         if (!isPasswordValid) throw new Error("Invalid email or password");
 
         return {
-          id: user._id.toString(),
+          id: String(user._id),
           email: user.email,
           name: user.contactInformation?.fullname || user.email,
         };
