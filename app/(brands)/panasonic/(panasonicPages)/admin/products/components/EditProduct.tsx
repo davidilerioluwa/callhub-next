@@ -5,6 +5,7 @@ import { Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { toast } from "sonner";
+import Image from "next/image";
 
 export default function EditProductForm({
   setShowEditProduct,
@@ -218,10 +219,12 @@ export default function EditProductForm({
             <div className="w-full md:w-1/2 h-48 bg-zinc-50 border-2 border-dashed border-zinc-300 rounded-lg flex items-center justify-center overflow-hidden relative hover:bg-zinc-100 transition-colors">
               {imagePreview ? (
                 <>
-                  <img
+                  <Image
                     src={imagePreview}
                     alt="Preview"
-                    className="w-full h-full object-contain"
+                    fill
+                    unoptimized
+                    className="object-contain"
                   />
                   <button
                     type="button"

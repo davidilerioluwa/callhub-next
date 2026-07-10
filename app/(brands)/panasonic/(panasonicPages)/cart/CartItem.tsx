@@ -5,6 +5,7 @@ import { updateCartState } from "@/app/lib/utils/updateCartState";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { Loader2, Trash2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 
 const CartItem = ({
   item,
@@ -127,10 +128,13 @@ const CartItem = ({
     <TableRow className="bg-white border border-gray-100 rounded-lg group">
       <TableCell className="py-6 md:py-4">
         <div className="flex items-center gap-4 md:gap-6">
-          <img
+          <Image
+            width={96}
+            height={96}
+            unoptimized
             className="w-20 h-20 md:w-24 md:h-24 object-cover bg-gray-50 border border-gray-100 rounded-xl flex-shrink-0"
-            src={product?.image}
-            alt={product?.title}
+            src={product?.image || "/panasonic.jpg"}
+            alt={product?.title || "Product"}
           />
 
           <div className="flex flex-col gap-3">

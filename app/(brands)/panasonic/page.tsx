@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState, Suspense } from "react";
+import Image from "next/image";
 
 import Televisions from "./panasonicHomeSections.jsx/Televisions";
 import WashingMachines from "./panasonicHomeSections.jsx/WashingMachines";
@@ -98,15 +99,19 @@ const Home: React.FC = () => {
       {/* Hero Section */}
       <div className="h-screen flex items-center justify-center relative py-20 w-full">
         <div className="absolute w-full h-full inset-0">
-          <img
-            src="panasonic/panasonicBackgroundMobile.jpeg"
+          <Image
+            src="/panasonic/panasonicBackgroundMobile.jpeg"
             alt="Panasonic Mobile"
-            className="w-full h-full object-cover md:hidden"
+            fill
+            priority
+            className="object-cover md:hidden"
           />
-          <img
-            src="backgroundPanasonic.jpeg"
+          <Image
+            src="/backgroundPanasonic.jpeg"
             alt="Panasonic Desktop"
-            className="w-full h-full object-cover hidden md:block"
+            fill
+            priority
+            className="object-cover hidden md:block"
           />
         </div>
 
@@ -133,10 +138,12 @@ const Home: React.FC = () => {
                 <span className="sm:text-lg font-medium text-center px-2">
                   {cat.label}
                 </span>
-                <img
+                <Image
                   src={cat.img}
                   alt={cat.label}
-                  className="h-20 object-contain"
+                  width={80}
+                  height={80}
+                  className="h-20 object-contain w-auto"
                 />
               </div>
             ))}

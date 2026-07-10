@@ -3,6 +3,7 @@ import { iProduct } from "@/app/lib/models/Product";
 import Link from "next/link";
 import EditProductForm from "./EditProduct";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 const ProductCard = ({ product }: { product: iProduct }) => {
   const router = useRouter();
   const [showEditProduct, setShowEditProduct] = useState(false);
@@ -28,11 +29,13 @@ const ProductCard = ({ product }: { product: iProduct }) => {
         />
       )}
       <div>
-        <div className="w-full h-40 md:h-52 bg-gray-100 flex items-center border  justify-center rounded-lg mb-2">
-          <img
-            src={currentProduct.image || "panasonic.jpg"}
-            alt={currentProduct.title}
-            className="object-cover h-full w-full rounded-lg"
+        <div className="w-full h-40 md:h-52 bg-gray-100 flex items-center border justify-center rounded-lg mb-2 relative">
+          <Image
+            src={currentProduct.image || "/panasonic.jpg"}
+            alt={currentProduct.title || "Product"}
+            fill
+            unoptimized
+            className="object-cover rounded-lg"
           />
         </div>
         <span className="md:text-lg font-medium text-black">

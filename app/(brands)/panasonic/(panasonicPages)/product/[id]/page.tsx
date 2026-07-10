@@ -4,6 +4,7 @@ import Navbar from "../../../panasonicComponents/Navbar";
 import { CgArrowTopRight } from "react-icons/cg";
 import { iProduct } from "@/app/lib/models/Product";
 import Link from "next/link";
+import Image from "next/image";
 import { toast } from "sonner";
 import { getOrCreateGuestId } from "@/app/lib/getOrCreateGuestId";
 import { state } from "@/app/store";
@@ -212,12 +213,14 @@ const PanasonicProductPage = ({
     <div className="w-full lg:h-screen bg-gray-50/20 text-black">
       <Navbar />
       <div className="grid md:grid-cols-2 gap-6 md:gap-20 pt-28 px-6 md:px-20 pb-20 h-full w-full ">
-        <div className="lg:h-full max-h-[80vh] bg-white  drop-shadow-md  flex items-center justify-center border border-black/30 rounded-lg">
+        <div className="lg:h-full max-h-[80vh] min-h-[50vh] w-full relative bg-white drop-shadow-md flex items-center justify-center border border-black/30 rounded-lg overflow-hidden">
           {/* Tip: use product.image if available in your store */}
-          <img
-            src={product.image || "panasonic.jpg"}
-            alt={product.title}
-            className="rounded-lg max-h-[70vh] h-full object-contain"
+          <Image
+            src={product.image || "/panasonic.jpg"}
+            alt={product.title || "Product Image"}
+            fill
+            unoptimized
+            className="rounded-lg max-h-[70vh] object-contain p-4"
           />
         </div>
 

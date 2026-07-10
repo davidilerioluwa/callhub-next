@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { iOrder } from "@/app/lib/models/Orders";
 import { fetchUserDetails } from "@/app/lib/utils/fetchUserDetails";
 import { updateDeliveryStatus } from "../actions/updateDeliveryStatus";
@@ -184,9 +185,11 @@ export default function OrderDetailsPage({ params }: Props) {
                   <div key={idx} className="p-6 flex items-center gap-4">
                     <div className="w-16 h-16 bg-gray-100 rounded-lg flex-shrink-0 overflow-hidden relative">
                       {item.image ? (
-                        <img
+                        <Image
                           src={item.image}
-                          alt={item.title}
+                          alt={item.title || "Item"}
+                          fill
+                          unoptimized
                           className="object-cover"
                         />
                       ) : (
