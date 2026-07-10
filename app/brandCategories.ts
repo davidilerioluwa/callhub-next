@@ -3,23 +3,23 @@ export const brandCategories = {
     {
       category: "AC",
       label: "Air Conditioners",
-      img: "panasonic/panasonicAc.png",
+      img: "/panasonic/panasonicAc.png",
     },
     {
       category: "TV",
       label: "Televisions",
-      img: "panasonic/panasonicTv.png",
+      img: "/panasonic/panasonicTv.png",
     },
     {
       category: "Washing Machine",
       label: "Washing Machines",
-      img: "panasonic/panasonicHomeAppliances.png",
+      img: "/panasonic/panasonicHomeAppliances.png",
     },
     {
       category: "HomeAppliances",
       label: "Home Appliances",
       component: null,
-      img: "panasonic/panasonicAc.png",
+      img: "/panasonic/panasonicAc.png",
     },
   ],
 };
